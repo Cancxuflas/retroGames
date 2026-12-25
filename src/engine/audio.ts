@@ -20,6 +20,23 @@ const SOUNDS: Record<SoundName, Tone[]> = {
   hit: [{ type: 'square', from: 520, to: 180, duration: 0.09, gain: 0.06 }],
   bounce: [{ type: 'triangle', from: 300, to: 340, duration: 0.05, gain: 0.12 }],
   explode: [{ type: 'sawtooth', from: 200, to: 40, duration: 0.35, gain: 0.1 }],
+  punch: [
+    { type: 'square', from: 190, to: 55, duration: 0.1, gain: 0.14 },
+    { type: 'sawtooth', from: 900, to: 120, duration: 0.05, gain: 0.05 },
+  ],
+  block: [{ type: 'triangle', from: 240, to: 130, duration: 0.07, gain: 0.16 }],
+  swing: [{ type: 'triangle', from: 520, to: 150, duration: 0.08, gain: 0.05 }],
+  special: [
+    { type: 'sawtooth', from: 180, to: 760, duration: 0.2, gain: 0.07 },
+    { type: 'square', from: 760, to: 240, duration: 0.18, gain: 0.05, delay: 0.16 },
+  ],
+  bell: [
+    { type: 'triangle', from: 1180, to: 1160, duration: 0.5, gain: 0.14 },
+    { type: 'triangle', from: 1770, to: 1750, duration: 0.3, gain: 0.06 },
+  ],
+  skid: [{ type: 'sawtooth', from: 720, to: 560, duration: 0.12, gain: 0.025 }],
+  turbo: [{ type: 'sawtooth', from: 120, to: 900, duration: 0.45, gain: 0.07 }],
+  pass: [{ type: 'triangle', from: 640, to: 960, duration: 0.09, gain: 0.08 }],
   levelUp: [523, 659, 784, 1047].map((f, i) => ({
     type: 'square' as const,
     from: f,

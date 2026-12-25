@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useRef } from 'react';
 import { playSound } from '../engine/audio';
 import type { Controls } from '../engine/controls';
-import { type Game, HEIGHT, STEP, WIDTH } from '../engine/types';
+import { type Game, STEP } from '../engine/types';
 import type { GameInfo } from '../games/registry';
 
 const newGame = (info: GameInfo) => info.create({ random: Math.random, play: playSound });
@@ -12,7 +12,7 @@ export function useGameLoop(
   info: GameInfo,
   controls: Controls,
   running: boolean,
-  onOver: (score: number) => void,
+  onOver: (game: Game) => void,
 ) {
   const gameRef = useRef<Game | null>(null);
   gameRef.current ??= newGame(info);
@@ -23,7 +23,8 @@ export function useGameLoop(
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext('2d')!;
     const paint = () => {
-      ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
+      const { width, height } = info.screen;
+      ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
       gameRef.current!.draw(ctx);
     };
     // El canvas se dibuja a la resolución real de la pantalla para que se vea nítido.
@@ -51,7 +52,7 @@ export function useGameLoop(
       paint();
       // Un instante para ver la explosión final antes del resultado.
       if (game.isOver && (sinceOver += elapsed) > 0.9) {
-        onOverRef.current(game.score);
+        onOverRef.current(game);
         return;
       }
       frame = requestAnimationFrame(tick);
@@ -61,7 +62,7 @@ export function useGameLoop(
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [canvasRef, controls, running]);
+  }, [canvasRef, info, controls, running]);
 
   return {
     restart: () => {

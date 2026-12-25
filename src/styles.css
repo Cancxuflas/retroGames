@@ -104,9 +104,9 @@ canvas:focus {
 }
 .lobby nav {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
-  width: min(820px, 100%);
+  width: min(1080px, 100%);
 }
 .machine {
   display: grid;
@@ -196,7 +196,7 @@ canvas:focus {
   position: relative;
   align-self: center;
   height: min(100%, 900px);
-  aspect-ratio: 3 / 4;
+  aspect-ratio: var(--ratio);
   overflow: hidden;
   border-radius: 18px;
   outline: 10px solid #0d0820;
@@ -253,6 +253,37 @@ canvas:focus {
   font-weight: 700;
 }
 
+.help dl {
+  margin: 12px 0;
+}
+.help dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.14);
+}
+.help dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+/* Juegos apaisados: la pantalla ocupa el sitio de la descripción */
+@media (min-width: 901px) {
+  .play.wide {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 270px;
+    grid-template-areas: 'bar bar' 'crt help';
+  }
+  .wide .about {
+    display: none;
+  }
+  .wide .crt {
+    justify-self: end;
+    height: auto;
+    width: min(100% - 12px, calc((100dvh - 110px) * var(--ratio)));
+  }
+}
+
 .touch {
   display: none;
 }
@@ -272,7 +303,7 @@ canvas:focus {
   .crt {
     justify-self: center;
     height: auto;
-    width: min(100% - 24px, calc((100dvh - 120px) * 0.75));
+    width: min(100% - 24px, calc((100dvh - 120px) * var(--ratio)));
   }
 }
 @media (pointer: coarse) {
@@ -331,9 +362,16 @@ canvas:focus {
   .down {
     grid-area: down;
   }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 190px;
+  }
   .fire {
-    width: 96px;
-    height: 96px;
+    width: 84px;
+    height: 84px;
     border-radius: 50%;
     font-weight: 700;
   }
@@ -341,7 +379,7 @@ canvas:focus {
 /* Pantalla táctil apaisada o tableta: los mandos ocupan su propia fila o los laterales. */
 @media (pointer: coarse) and (max-width: 900px) and (orientation: portrait) {
   .crt {
-    width: min(100% - 24px, calc((100dvh - 290px) * 0.75));
+    width: min(100% - 24px, calc((100dvh - 290px) * var(--ratio)));
   }
 }
 @media (pointer: coarse) and (min-width: 901px) {
@@ -355,6 +393,7 @@ canvas:focus {
     padding: 12px;
   }
   .lobby nav {
+    gap: 8px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -372,7 +411,19 @@ canvas:focus {
     position: fixed;
     inset: auto 14px 14px;
     width: auto;
+    justify-self: stretch;
     pointer-events: none;
+  }
+  .pad.cross {
+    grid-template: repeat(3, 48px) / repeat(3, 56px);
+  }
+  .buttons {
+    max-width: 144px;
+  }
+  .fire {
+    width: 68px;
+    height: 68px;
+    font-size: 14px;
   }
   .touch button {
     pointer-events: auto;

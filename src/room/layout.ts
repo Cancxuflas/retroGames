@@ -17,9 +17,9 @@ const SIDE = 2.5;
 const TURN = 1.08;
 
 export const CABINETS: readonly CabinetSpot[] = [
-  { key: 'left-1', game: 'muncher', position: [-SIDE, 0, 0.75], rotation: TURN },
-  { key: 'left-2', game: 'serpent', position: [-SIDE, 0, -0.95], rotation: TURN },
-  { key: 'left-3', game: null, position: [-SIDE, 0, -2.65], rotation: TURN },
+  { key: 'left-1', game: 'duel', position: [-SIDE, 0, 0.75], rotation: TURN },
+  { key: 'left-2', game: 'muncher', position: [-SIDE, 0, -0.95], rotation: TURN },
+  { key: 'left-3', game: 'serpent', position: [-SIDE, 0, -2.65], rotation: TURN },
   { key: 'right-1', game: 'breaker', position: [SIDE, 0, 0.75], rotation: -TURN },
   { key: 'right-2', game: 'swarm', position: [SIDE, 0, -0.95], rotation: -TURN },
   { key: 'right-3', game: null, position: [SIDE, 0, -2.65], rotation: -TURN },

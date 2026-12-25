@@ -15,6 +15,7 @@ export function Cabinet({ spot, index }: { spot: CabinetSpot; index: number }) {
   const info = spot.game ? gameById(spot.game) : null;
   const { title, color, accent } = info ?? OFF;
   const lit = info !== null;
+  const wide = info !== null && info.screen.width > info.screen.height;
 
   const attract = useAttractScreen(info, index * 0.012);
   const textures = useMemo(
@@ -97,7 +98,7 @@ export function Cabinet({ spot, index }: { spot: CabinetSpot; index: number }) {
           <meshStandardMaterial color="#05030c" roughness={0.25} metalness={0.4} />
         </mesh>
         <mesh position-z={0.006}>
-          <planeGeometry args={[0.372, 0.496]} />
+          <planeGeometry args={wide ? [0.632, 0.474] : [0.372, 0.496]} />
           <meshBasicMaterial map={attract ?? textures.soon} toneMapped={false} />
         </mesh>
       </group>

@@ -1,6 +1,7 @@
 import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { unlockAudio } from '../engine/audio';
 import { Controls } from '../engine/controls';
+import type { Game } from '../engine/types';
 import { type GameId, gameById } from '../games/registry';
 import { useArcade } from '../store';
 import { SoundButton } from './SoundButton';
@@ -13,13 +14,14 @@ export function GameScreen({ id }: { id: GameId }) {
   const info = gameById(id);
   const best = useArcade((state) => state.best[id] ?? 0);
   const [phase, setPhase] = useState<Phase>('ready');
-  const [result, setResult] = useState({ score: 0, isRecord: false });
+  const [result, setResult] = useState({ score: 0, isRecord: false, ending: '' });
   const [controls] = useState(() => new Controls());
   const canvas = useRef<HTMLCanvasElement>(null);
 
   const finish = useCallback(
-    (score: number) => {
-      setResult({ score, isRecord: useArcade.getState().record(id, score) });
+    ({ score, ending }: Game) => {
+      const isRecord = useArcade.getState().record(id, score);
+      setResult({ score, isRecord, ending: ending ?? '' });
       setPhase('over');
     },
     [id],
@@ -78,9 +80,11 @@ export function GameScreen({ id }: { id: GameId }) {
     if (phase === 'playing') canvas.current?.focus({ preventScroll: true });
   }, [phase]);
 
-  const style = { '--color': info.color, '--accent': info.accent } as CSSProperties;
+  const style = { '--color': info.color, '--accent': info.accent,
+    '--ratio': info.screen.width / info.screen.height,
+  } as CSSProperties;
   return (
-    <main className="play" style={style}>
+    <main className={info.screen.width > info.screen.height ? 'play wide' : 'play'} style={style}>
       <header>
         <button type="button" className="ghost" onClick={leave}>
           Volver a la sala
@@ -108,9 +112,13 @@ export function GameScreen({ id }: { id: GameId }) {
             {phase === 'paused' && <h2>En pausa</h2>}
             {phase === 'over' && (
               <>
-                <h2>{result.isRecord ? '¡Nuevo récord!' : 'Fin de la partida'}</h2>
+                <h2>{result.ending || (result.isRecord ? '¡Nuevo récord!' : 'Fin de la partida')}</h2>
                 <p className="score">{result.score.toLocaleString('es-ES')}</p>
-                {!result.isRecord && <p>Tu récord es {best.toLocaleString('es-ES')}</p>}
+                <p>
+                  {result.isRecord
+                    ? 'Es tu mejor puntuación'
+                    : `Tu récord es ${best.toLocaleString('es-ES')}`}
+                </p>
               </>
             )}
             <StartButton key={phase} delay={phase === 'over' ? 600 : 0} onClick={play}>
@@ -124,6 +132,16 @@ export function GameScreen({ id }: { id: GameId }) {
         <p className="score">{best.toLocaleString('es-ES')}</p>
         <h3>Controles</h3>
         <p>{info.controls}</p>
+        {info.moves && (
+          <dl>
+            {info.moves.map(([name, keys]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{keys}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
         <p>P para pausar, Esc para salir</p>
       </aside>
       <TouchControls controls={controls} touch={info.touch} />

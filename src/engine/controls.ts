@@ -1,4 +1,4 @@
-import type { Direction, Input } from './types';
+import type { Button, Direction, Input } from './types';
 
 const DIRECTION_KEYS: Record<string, Direction> = {
   ArrowUp: 'up',
@@ -11,24 +11,35 @@ const DIRECTION_KEYS: Record<string, Direction> = {
   KeyD: 'right',
 };
 
+const BUTTON_KEYS: Record<string, Button> = {
+  Space: 'action',
+  KeyJ: 'action',
+  KeyK: 'alt',
+  KeyL: 'special',
+};
+
+export type Control = Direction | Button;
+const isButton = (control: Control): control is Button =>
+  control === 'action' || control === 'alt' || control === 'special';
+
 /** Une teclado y botones táctiles en un único estado de mandos. */
 export class Controls {
-  private readonly held = new Map<string, Direction | 'action'>();
+  private readonly held = new Map<string, Control>();
   private queue: Direction[] = [];
-  private actionTapped = false;
+  private tapped: Button[] = [];
 
   /** Devuelve true si la tecla pertenece al juego. */
   keyDown(code: string): boolean {
-    const control = code === 'Space' ? 'action' : DIRECTION_KEYS[code];
+    const control = BUTTON_KEYS[code] ?? DIRECTION_KEYS[code];
     if (!control) return false;
     if (!this.held.has(code)) this.press(code, control);
     return true;
   }
 
   /** `source` identifica el origen (tecla o dedo) para soltar solo ese. */
-  press(source: string, control: Direction | 'action') {
+  press(source: string, control: Control) {
     this.held.set(source, control);
-    if (control === 'action') this.actionTapped = true;
+    if (isButton(control)) this.tapped.push(control);
     else if (this.queue.length < 3) this.queue.push(control);
   }
 
@@ -39,7 +50,7 @@ export class Controls {
   reset() {
     this.held.clear();
     this.queue = [];
-    this.actionTapped = false;
+    this.tapped = [];
   }
 
   /** Lee los mandos para un paso y consume las pulsaciones pendientes. */
@@ -50,10 +61,13 @@ export class Controls {
       right: active.has('right'),
       up: active.has('up'),
       down: active.has('down'),
-      action: active.has('action') || this.actionTapped,
+      action: active.has('action') || this.tapped.includes('action'),
+      alt: active.has('alt'),
+      special: active.has('special'),
+      tapped: this.tapped,
       pressed: this.queue.shift() ?? null,
     };
-    this.actionTapped = false;
+    this.tapped = [];
     return input;
   }
 }

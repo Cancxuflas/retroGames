@@ -1,5 +1,5 @@
 import type { PointerEvent } from 'react';
-import type { Controls } from '../engine/controls';
+import type { Control, Controls } from '../engine/controls';
 import type { Direction } from '../engine/types';
 import type { GameInfo } from '../games/registry';
 
@@ -11,7 +11,7 @@ const ARROWS: Record<Direction, { label: string; angle: number }> = {
 };
 
 export function TouchControls({ controls, touch }: { controls: Controls; touch: GameInfo['touch'] }) {
-  const bind = (control: Direction | 'action') => {
+  const bind = (control: Control) => {
     const release = (event: PointerEvent) => controls.release(`touch-${event.pointerId}`);
     return {
       type: 'button' as const,
@@ -50,10 +50,14 @@ export function TouchControls({ controls, touch }: { controls: Controls; touch: 
           </button>
         ))}
       </div>
-      {touch.action && (
-        <button {...bind('action')} className="fire">
-          {touch.action}
-        </button>
+      {touch.buttons.length > 0 && (
+        <div className="buttons">
+          {touch.buttons.map(({ control, label }) => (
+            <button key={control} {...bind(control)} className="fire">
+              {label}
+            </button>
+          ))}
+        </div>
       )}
     </div>
   );

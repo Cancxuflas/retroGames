@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { CanvasTexture, SRGBColorSpace } from 'three';
-import { type Game, HEIGHT, STEP, WIDTH } from '../engine/types';
+import { type Game, STEP } from '../engine/types';
 import type { GameInfo } from '../games/registry';
 import { useArcade } from '../store';
 
@@ -13,8 +13,8 @@ export function useAttractScreen(info: GameInfo | null, offset: number) {
   const screen = useMemo(() => {
     if (!info) return null;
     const canvas = document.createElement('canvas');
-    canvas.width = WIDTH * SCALE;
-    canvas.height = HEIGHT * SCALE;
+    canvas.width = info.screen.width * SCALE;
+    canvas.height = info.screen.height * SCALE;
     const ctx = canvas.getContext('2d')!;
     ctx.scale(SCALE, SCALE);
     const texture = new CanvasTexture(canvas);
@@ -22,7 +22,7 @@ export function useAttractScreen(info: GameInfo | null, offset: number) {
     const start = () => info.create({ random: Math.random, play: () => {} });
     const game: Game = start();
     // Se adelanta un poco para que la sala no arranque con partidas vacías.
-    for (let i = 0; i < 240 && !game.isOver; i++) game.update(STEP, game.autopilot());
+    for (let i = 0; i < (info.warmup ?? 240) && !game.isOver; i++) game.update(STEP, game.autopilot());
     game.draw(ctx);
     return { ctx, texture, start, game, overTime: 0 };
   }, [info]);
