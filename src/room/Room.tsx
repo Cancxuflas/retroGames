@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { Cabinet } from './Cabinet';
 import { CABINETS, PINBALLS, ROOM } from './layout';
 import { MuncherSign, NeonRing, NeonTube } from './Neon';
+import { NovaMachine } from './pinball/NovaMachine';
 import { Pinball } from './Pinball';
 import { floorTexture, wallTexture } from './textures';
 
@@ -23,9 +24,13 @@ export function Room({ reflections }: { reflections: boolean }) {
       {CABINETS.map((spot, i) => (
         <Cabinet key={spot.key} spot={spot} index={i} />
       ))}
-      {PINBALLS.map((p) => (
-        <Pinball key={p.key} id={p.key} position={p.position} colors={p.colors} />
-      ))}
+      {PINBALLS.map((spot) =>
+        spot.game ? (
+          <NovaMachine key={spot.key} spot={spot} />
+        ) : (
+          <Pinball key={spot.key} id={spot.key} position={spot.position} colors={spot.colors} />
+        ),
+      )}
     </>
   );
 }

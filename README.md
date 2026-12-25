@@ -8,6 +8,7 @@ Las pantallas de la sala no son vídeos. Cada máquina ejecuta su propio juego c
 
 | Juego | De qué va |
 | --- | --- |
+| **Pinball Nova** | Una mesa completa en 3D: rampas, bumpers, misiones, multiplicadores, multibola y jackpots |
 | **Duelo Neón** | Lucha uno contra uno: cuatro luchadores, un jefe final, técnicas con combinaciones, combos y súper |
 | **Ruta Neón** | Carreras por cinco paisajes con rivales, tráfico, derrapes, rebufo y turbo |
 | **Tragapilas** | Laberinto con cuatro robots, cada uno con su forma de perseguirte |
@@ -21,7 +22,7 @@ Se juega con teclado (flechas o WASD, espacio, J, K, L, P y Esc) o con botones t
 
 - **TypeScript** en modo estricto y **React** para la interfaz
 - **Three.js** con **React Three Fiber** para la sala
-- **Canvas 2D** para los juegos, sin motor
+- **Canvas 2D** para los juegos y física propia para el pinball, sin motores
 - **Web Audio** para los efectos, sintetizados por código
 - **Zustand** para el estado, **Vite** para compilar y **Vitest** para las pruebas
 
@@ -35,7 +36,9 @@ src/
   games/    los juegos y el registro que los reúne
     duel/   lucha: golpes, luchadores, IA, poses y escenarios
     racer/  coches: circuito, física, tráfico y dibujo
+    pinball/ plano de la mesa, física, reglamento y marcador
   room/     sala 3D: muebles, neones, texturas y cámara
+    pinball/ mesa del pinball en 3D
   ui/       menú, pantalla de partida y mandos táctiles
 tests/      pruebas de la lógica de los juegos
 ```
@@ -48,7 +51,10 @@ Algunas decisiones:
 - **Esqueleto en lugar de sprites.** Los luchadores se dibujan a partir de ángulos: unas pocas poses clave se mezclan en cada fotograma.
 - **Rivales que no hacen trampas.** La IA de Duelo Neón solo mira lo que se ve en pantalla y reacciona con una probabilidad que sube en cada combate.
 - **Carretera proyectada tramo a tramo.** Ruta Neón calcula la perspectiva de curvas y cuestas sobre Canvas 2D, como las recreativas de los ochenta.
-- **Calidad adaptable.** Si el equipo va justo, la sala quita los reflejos y baja la resolución. Durante la partida la escena 3D se detiene.
+- **Un pinball con medidas reales.** La mesa está en pulgadas, con 6,5° de caída, bola de acero y palas que transmiten su giro: se puede parar la bola y apuntar. La física avanza 960 veces por segundo para que nada atraviese una pared.
+- **Reglas separadas de la física.** El reglamento del pinball solo recibe lo que la bola ha tocado, y se prueba sin simular nada.
+- **Bola cromada barata.** Un shader calcula qué punto de la mesa refleja cada píxel, en lugar de volver a dibujar la escena para cada bola.
+- **Calidad adaptable.** Si el equipo va justo, la sala quita los reflejos y baja la resolución. Durante la partida la escena 3D se detiene, salvo en el pinball, que se juega sobre el propio mueble.
 
 ### Añadir un juego
 

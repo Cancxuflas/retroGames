@@ -1,6 +1,7 @@
 import { type RefObject, useEffect, useRef } from 'react';
 import { playSound } from '../engine/audio';
 import type { Controls } from '../engine/controls';
+import { live } from '../engine/live';
 import { type Game, STEP } from '../engine/types';
 import type { GameInfo } from '../games/registry';
 
@@ -13,9 +14,18 @@ export function useGameLoop(
   controls: Controls,
   running: boolean,
   onOver: (game: Game) => void,
+  /** Lo que enseña el canvas: la partida entera o, si se juega en la sala, su marcador. */
+  view: NonNullable<GameInfo['display']>,
 ) {
   const gameRef = useRef<Game | null>(null);
   gameRef.current ??= newGame(info);
+  // La sala lee de aquí la partida que se juega sobre un mueble.
+  useEffect(() => {
+    live.game = gameRef.current;
+    return () => {
+      live.game = null;
+    };
+  }, []);
   const onOverRef = useRef(onOver);
   onOverRef.current = onOver;
 
@@ -23,9 +33,9 @@ export function useGameLoop(
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext('2d')!;
     const paint = () => {
-      const { width, height } = info.screen;
+      const { width, height } = view.screen;
       ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-      gameRef.current!.draw(ctx);
+      view.draw(ctx, gameRef.current!);
     };
     // El canvas se dibuja a la resolución real de la pantalla para que se vea nítido.
     const observer = new ResizeObserver(() => {
@@ -62,12 +72,12 @@ export function useGameLoop(
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [canvasRef, info, controls, running]);
+  }, [canvasRef, view, controls, running]);
 
   return {
     restart: () => {
       controls.reset();
-      gameRef.current = newGame(info);
+      gameRef.current = live.game = newGame(info);
     },
     score: () => gameRef.current?.score ?? 0,
   };

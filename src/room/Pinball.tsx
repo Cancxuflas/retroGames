@@ -10,6 +10,7 @@ interface Props {
   colors: readonly [string, string];
 }
 
+/** Mueble sin juego, a la espera de su propia mesa. */
 export function Pinball({ id, position, colors: [color, accent] }: Props) {
   const textures = useMemo(
     () => ({ field: playfieldTexture(color, accent), glass: backglassTexture(color, accent) }),
@@ -32,7 +33,7 @@ export function Pinball({ id, position, colors: [color, accent] }: Props) {
       onClick={(event) => {
         event.stopPropagation();
         if (event.delta <= 8) {
-          useArcade.getState().notify('El pinball todavía no funciona. Prueba una máquina encendida.');
+          useArcade.getState().notify('Este pinball todavía no funciona. Prueba el de al lado.');
         }
       }}
       onPointerOver={(event) => {

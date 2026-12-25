@@ -1,8 +1,9 @@
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { unlockAudio } from '../engine/audio';
+import { live } from '../engine/live';
 import { Controls } from '../engine/controls';
 import type { Game } from '../engine/types';
-import { type GameId, gameById } from '../games/registry';
+import { type GameId, type GameInfo, gameById } from '../games/registry';
 import { useArcade } from '../store';
 import { SoundButton } from './SoundButton';
 import { TouchControls } from './TouchControls';
@@ -10,13 +11,22 @@ import { useGameLoop } from './useGameLoop';
 
 type Phase = 'ready' | 'playing' | 'paused' | 'over';
 
-export function GameScreen({ id }: { id: GameId }) {
+const WHOLE_GAME = (info: GameInfo): NonNullable<GameInfo['display']> => ({
+  screen: info.screen,
+  draw: (ctx, game) => game.draw(ctx),
+});
+
+/** `roomReady`: la sala 3D funciona y puede mostrar la partida sobre el mueble. */
+export function GameScreen({ id, roomReady }: { id: GameId; roomReady: boolean }) {
   const info = gameById(id);
+  const inRoom = roomReady && info.display !== undefined;
+  const display = useMemo(() => (inRoom ? info.display! : WHOLE_GAME(info)), [inRoom, info]);
   const best = useArcade((state) => state.best[id] ?? 0);
   const [phase, setPhase] = useState<Phase>('ready');
   const [result, setResult] = useState({ score: 0, isRecord: false, ending: '' });
   const [controls] = useState(() => new Controls());
   const canvas = useRef<HTMLCanvasElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
 
   const finish = useCallback(
     ({ score, ending }: Game) => {
@@ -26,7 +36,14 @@ export function GameScreen({ id }: { id: GameId }) {
     },
     [id],
   );
-  const { restart, score } = useGameLoop(canvas, info, controls, phase === 'playing', finish);
+  const { restart, score } = useGameLoop(
+    canvas,
+    info,
+    controls,
+    phase === 'playing',
+    finish,
+    display,
+  );
 
   const pause = useCallback(() => {
     controls.reset();
@@ -80,11 +97,34 @@ export function GameScreen({ id }: { id: GameId }) {
     if (phase === 'playing') canvas.current?.focus({ preventScroll: true });
   }, [phase]);
 
+  // La cámara de la sala encuadra la mesa en el hueco que dejan los mandos.
+  useEffect(() => {
+    if (!inRoom) return;
+    const measure = () => {
+      const box = stage.current!.getBoundingClientRect();
+      live.area = {
+        top: box.top,
+        left: box.left,
+        right: innerWidth - box.right,
+        bottom: innerHeight - box.bottom,
+      };
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage.current!);
+    observer.observe(document.documentElement);
+    return () => {
+      observer.disconnect();
+      live.area = null;
+    };
+  }, [inRoom]);
+
   const style = { '--color': info.color, '--accent': info.accent,
     '--ratio': info.screen.width / info.screen.height,
   } as CSSProperties;
+  const layout = inRoom ? 'play in-room' : info.screen.width > info.screen.height ? 'play wide' : 'play';
+  const screen = <canvas ref={canvas} tabIndex={-1} aria-label={`Partida de ${info.title}`} />;
   return (
-    <main className={info.screen.width > info.screen.height ? 'play wide' : 'play'} style={style}>
+    <main className={layout} style={style}>
       <header>
         <button type="button" className="ghost" onClick={leave}>
           Volver a la sala
@@ -98,8 +138,9 @@ export function GameScreen({ id }: { id: GameId }) {
         <h1>{info.title}</h1>
         <p>{info.goal}</p>
       </aside>
-      <div className="crt">
-        <canvas ref={canvas} tabIndex={-1} aria-label={`Partida de ${info.title}`} />
+      {inRoom && <div className="marker">{screen}</div>}
+      <div ref={stage} className={inRoom ? 'stage' : 'crt'}>
+        {!inRoom && screen}
         {phase !== 'playing' && (
           <div className="overlay" role="dialog" aria-label={info.title}>
             {phase === 'ready' && (

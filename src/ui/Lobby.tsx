@@ -1,11 +1,9 @@
 import { type CSSProperties, useEffect } from 'react';
 import { unlockAudio } from '../engine/audio';
 import { GAMES } from '../games/registry';
-import { CABINETS } from '../room/layout';
+import { machineOf } from '../room/layout';
 import { useArcade } from '../store';
 import { SoundButton } from './SoundButton';
-
-const machineOf = (id: string) => CABINETS.find((cabinet) => cabinet.game === id)?.key ?? null;
 
 export function Lobby({ sceneFailed }: { sceneFailed: boolean }) {
   const { best, highlighted, notice, select, highlight, notify } = useArcade();

@@ -61,7 +61,17 @@ export type SoundName =
   | 'bell'
   | 'skid'
   | 'turbo'
-  | 'pass';
+  | 'pass'
+  | 'flipper'
+  | 'bumper'
+  | 'sling'
+  | 'drop'
+  | 'spinner'
+  | 'ramp'
+  | 'rollover'
+  | 'plunger'
+  | 'knocker'
+  | 'drain';
 
 export interface GameContext {
   /** Generador de números en [0, 1). Se inyecta para poder probar los juegos. */

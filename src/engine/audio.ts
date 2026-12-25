@@ -1,7 +1,8 @@
 import type { SoundName } from './types';
 
 interface Tone {
-  type: OscillatorType;
+  /** `noise` es ruido filtrado: golpes de bobina, gomas y metal. */
+  type: OscillatorType | 'noise';
   from: number;
   to: number;
   duration: number;
@@ -20,6 +21,41 @@ const SOUNDS: Record<SoundName, Tone[]> = {
   hit: [{ type: 'square', from: 520, to: 180, duration: 0.09, gain: 0.06 }],
   bounce: [{ type: 'triangle', from: 300, to: 340, duration: 0.05, gain: 0.12 }],
   explode: [{ type: 'sawtooth', from: 200, to: 40, duration: 0.35, gain: 0.1 }],
+  flipper: [
+    { type: 'noise', from: 1900, to: 300, duration: 0.045, gain: 0.3 },
+    { type: 'triangle', from: 150, to: 60, duration: 0.06, gain: 0.2 },
+  ],
+  bumper: [
+    { type: 'noise', from: 3200, to: 500, duration: 0.05, gain: 0.3 },
+    { type: 'triangle', from: 210, to: 70, duration: 0.09, gain: 0.28 },
+    { type: 'sine', from: 1320, to: 1300, duration: 0.18, gain: 0.05 },
+  ],
+  sling: [
+    { type: 'noise', from: 2600, to: 400, duration: 0.05, gain: 0.28 },
+    { type: 'triangle', from: 260, to: 90, duration: 0.06, gain: 0.18 },
+  ],
+  drop: [
+    { type: 'noise', from: 1400, to: 250, duration: 0.07, gain: 0.32 },
+    { type: 'sine', from: 660, to: 640, duration: 0.14, gain: 0.07 },
+  ],
+  spinner: [{ type: 'noise', from: 5200, to: 2600, duration: 0.022, gain: 0.14 }],
+  ramp: [
+    { type: 'noise', from: 900, to: 2600, duration: 0.3, gain: 0.07 },
+    { type: 'sine', from: 520, to: 1040, duration: 0.24, gain: 0.07 },
+  ],
+  rollover: [{ type: 'sine', from: 1180, to: 1170, duration: 0.12, gain: 0.08 }],
+  plunger: [
+    { type: 'noise', from: 700, to: 160, duration: 0.12, gain: 0.34 },
+    { type: 'sine', from: 190, to: 70, duration: 0.14, gain: 0.2 },
+  ],
+  knocker: [
+    { type: 'noise', from: 2400, to: 180, duration: 0.09, gain: 0.5 },
+    { type: 'triangle', from: 120, to: 45, duration: 0.13, gain: 0.36 },
+  ],
+  drain: [
+    { type: 'noise', from: 500, to: 120, duration: 0.3, gain: 0.2 },
+    { type: 'sine', from: 330, to: 110, duration: 0.5, gain: 0.1 },
+  ],
   punch: [
     { type: 'square', from: 190, to: 55, duration: 0.1, gain: 0.14 },
     { type: 'sawtooth', from: 900, to: 120, duration: 0.05, gain: 0.05 },
@@ -56,6 +92,7 @@ const SOUNDS: Record<SoundName, Tone[]> = {
 };
 
 let context: AudioContext | null = null;
+let noiseBuffer: AudioBuffer | null = null;
 let muted = false;
 
 /** Los navegadores solo permiten sonido tras un gesto: llamar desde un clic. */
@@ -72,20 +109,45 @@ export function setMuted(value: boolean) {
   muted = value;
 }
 
+function noiseSource(audio: AudioContext): AudioBufferSourceNode {
+  if (!noiseBuffer) {
+    noiseBuffer = audio.createBuffer(1, audio.sampleRate / 2, audio.sampleRate);
+    const samples = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  }
+  const source = audio.createBufferSource();
+  source.buffer = noiseBuffer;
+  return source;
+}
+
 export function playSound(name: SoundName) {
   if (!context || muted || context.state !== 'running') return;
   for (const tone of SOUNDS[name]) {
     const start = context.currentTime + (tone.delay ?? 0);
     const end = start + tone.duration;
-    const osc = context.createOscillator();
     const amp = context.createGain();
-    osc.type = tone.type;
-    osc.frequency.setValueAtTime(tone.from, start);
-    osc.frequency.exponentialRampToValueAtTime(tone.to, end);
+    let source: AudioScheduledSourceNode;
+    let pitch: AudioParam;
+    let output: AudioNode;
+    if (tone.type === 'noise') {
+      const filter = context.createBiquadFilter();
+      filter.type = 'lowpass';
+      source = noiseSource(context);
+      source.connect(filter);
+      pitch = filter.frequency;
+      output = filter;
+    } else {
+      const osc = context.createOscillator();
+      osc.type = tone.type;
+      source = output = osc;
+      pitch = osc.frequency;
+    }
+    pitch.setValueAtTime(tone.from, start);
+    pitch.exponentialRampToValueAtTime(tone.to, end);
     amp.gain.setValueAtTime(tone.gain, start);
     amp.gain.exponentialRampToValueAtTime(0.0001, end);
-    osc.connect(amp).connect(context.destination);
-    osc.start(start);
-    osc.stop(end);
+    output.connect(amp).connect(context.destination);
+    source.start(start);
+    source.stop(end);
   }
 }

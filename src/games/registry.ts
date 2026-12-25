@@ -8,12 +8,18 @@ import {
 } from '../engine/types';
 import { Breaker } from './breaker';
 import { Duel } from './duel/duel';
+import { DISPLAY_SCREEN, drawDisplay, PINBALL_SCREEN } from './pinball/display';
+import { Pinball } from './pinball/pinball';
 import { Muncher } from './muncher';
 import { Racer } from './racer/racer';
 import { Serpent } from './serpent';
 import { Swarm } from './swarm';
 
-export type GameId = 'duel' | 'racer' | 'muncher' | 'serpent' | 'breaker' | 'swarm';
+export type GameId =
+  | 'pinball'
+  | 'duel'
+  | 'racer'
+  | 'muncher' | 'serpent' | 'breaker' | 'swarm';
 
 export interface GameInfo {
   id: GameId;
@@ -24,8 +30,10 @@ export interface GameInfo {
   color: string;
   accent: string;
   /** Los mandos táctiles muestran solo lo que el juego usa. */
-  touch: { vertical: boolean; buttons: readonly { control: Button; label: string }[] };
+  touch: { vertical: boolean; split?: boolean; buttons: readonly { control: Button; label: string }[] };
   screen: ScreenSize;
+  /** Solo en los juegos que ocurren en la propia sala en 3D: dibuja su marcador. */
+  display?: { screen: ScreenSize; draw: (ctx: CanvasRenderingContext2D, game: Game) => void };
   /** Golpes o técnicas que conviene tener a la vista. */
   moves?: readonly (readonly [name: string, keys: string])[];
   /** Pasos que se adelanta la demostración antes de mostrarla. */
@@ -35,6 +43,36 @@ export interface GameInfo {
 
 /** Para añadir un juego: implementa `Game`, regístralo aquí y dale sitio en room/layout.ts. */
 export const GAMES: readonly GameInfo[] = [
+  {
+    id: 'pinball',
+    title: 'Pinball Nova',
+    goal: 'Tres bolas. Completa N-O-V-A, enciende el x2 y consigue la multibola.',
+    controls: 'Izquierda y derecha para las palas. Mantén espacio y suelta para lanzar',
+    color: '#ff3d9a',
+    accent: '#ffd23f',
+    touch: {
+      vertical: false,
+      split: true,
+      buttons: [
+        { control: 'action', label: 'Lanzar' },
+        { control: 'alt', label: 'Empujar' },
+      ],
+    },
+    screen: PINBALL_SCREEN,
+    display: {
+      screen: DISPLAY_SCREEN,
+      draw: (ctx, game) => game instanceof Pinball && drawDisplay(ctx, game),
+    },
+    moves: [
+      ['Todo x2 y x3', 'Las dos dianas moradas'],
+      ['Bonus hasta x6', 'Letras N-O-V-A'],
+      ['Multibola', '3 dianas verdes y agujero, 2 veces'],
+      ['Jackpot', 'Rampas en multibola'],
+      ['Misiones', 'Agujero con luz blanca'],
+      ['Empujar la mesa', 'Arriba o K, sin abusar'],
+    ],
+    create: (ctx) => new Pinball(ctx),
+  },
   {
     id: 'duel',
     title: 'Duelo Neón',

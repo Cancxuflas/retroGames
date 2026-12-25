@@ -31,7 +31,7 @@ export function TouchControls({ controls, touch }: { controls: Controls; touch: 
     : ['left', 'right'];
 
   return (
-    <div className="touch">
+    <div className={touch.split ? 'touch split' : 'touch'}>
       <div className={touch.vertical ? 'pad cross' : 'pad'}>
         {directions.map((direction) => (
           <button

@@ -46,7 +46,9 @@ export function App() {
       )}
       {scene === 'loading' && <p className="loading">Encendiendo las máquinas…</p>}
       {view === 'room' && <Lobby sceneFailed={scene === 'failed'} />}
-      {view === 'play' && gameId && <GameScreen key={gameId} id={gameId} />}
+      {view === 'play' && gameId && (
+        <GameScreen key={gameId} id={gameId} roomReady={scene === 'ready'} />
+      )}
     </>
   );
 }
