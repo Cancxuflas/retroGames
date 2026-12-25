@@ -16,11 +16,13 @@ interface Props {
   highlighted: boolean;
   onHighlight: (on: boolean) => void;
   onUse: () => void;
+  /** Sin señal: el objeto sigue ahí, pero no es momento de usarlo. */
+  quiet?: boolean;
   children: ReactNode;
 }
 
 /** Objeto con el que se puede interactuar: un punto discreto lo señala y crece al apuntarlo. */
-export function Hotspot({ title, hint, marker, highlighted, onHighlight, onUse, children }: Props) {
+export function Hotspot({ title, hint, marker, highlighted, onHighlight, onUse, quiet = false, children }: Props) {
   const signal = useRef<Group>(null);
   const ring = useRef<Mesh>(null);
   const size = useRef(1);
@@ -50,7 +52,7 @@ export function Hotspot({ title, hint, marker, highlighted, onHighlight, onUse, 
       onPointerOut={() => onHighlight(false)}
     >
       {children}
-      <group ref={signal} position={[...marker]}>
+      <group ref={signal} position={[...marker]} visible={!quiet}>
         <mesh renderOrder={10}>
           <circleGeometry args={[RADIUS, 20]} />
           <meshBasicMaterial color="#ffffff" transparent opacity={0.95} depthTest={false} toneMapped={false} />
@@ -63,7 +65,7 @@ export function Hotspot({ title, hint, marker, highlighted, onHighlight, onUse, 
         <mesh visible={false}>
           <circleGeometry args={[0.2, 12]} />
         </mesh>
-        {highlighted && (
+        {highlighted && !quiet && (
           <Html position={[0, 0.22, 0]} center zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
             {/* Los botones de la interfaz ya dicen lo mismo a los lectores de pantalla. */}
             <div className="tag" aria-hidden="true">

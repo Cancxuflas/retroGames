@@ -1,8 +1,12 @@
 import { useFrame } from '@react-three/fiber';
 import { type ComponentType, useRef } from 'react';
-import { MathUtils, type MeshStandardMaterial } from 'three';
+import { CanvasTexture, MathUtils, type MeshBasicMaterial, type MeshStandardMaterial, SRGBColorSpace } from 'three';
 import type { Model } from '../../core/Model';
 import { Solid } from '../../core/Solid';
+import { useDisposable } from '../../core/useDisposable';
+import { SCREEN } from './computer/screen';
+import { useDesktop } from './computer/store';
+import { paintWallpaper } from './computer/wallpapers';
 import { COMPUTER, LAMP, SWITCH } from './layout';
 import { useBedroom } from './store';
 
@@ -74,10 +78,39 @@ const standby = (m: Model) => {
   m.box([0.02, 0.02, 0.006], [0.72, -0.34, 0.31], '#ff9d5c', undefined, 0.002);
 };
 
+/** El cristal enseña el mismo fondo que el escritorio, una vez arrancado. */
+function Glass() {
+  const { booted, wallpaper } = useDesktop();
+  const material = useRef<MeshBasicMaterial>(null);
+  const level = useRef(booted ? 1 : 0);
+  const picture = useDisposable(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 928;
+    canvas.height = 512;
+    paintWallpaper(canvas.getContext('2d')!, 928, 512, wallpaper);
+    const texture = new CanvasTexture(canvas);
+    texture.colorSpace = SRGBColorSpace;
+    return texture;
+  }, [wallpaper]);
+  useFrame((_, delta) => {
+    level.current = MathUtils.damp(level.current, booted ? 1 : 0, 8, delta);
+    material.current!.color.setScalar(level.current * 0.9);
+    material.current!.opacity = level.current;
+  });
+  const [x, y, z] = SCREEN.center;
+  return (
+    <mesh position={[x - COMPUTER[0], y - COMPUTER[1], z - COMPUTER[2]]}>
+      <planeGeometry args={[SCREEN.width, SCREEN.height]} />
+      <meshBasicMaterial ref={material} map={picture} transparent toneMapped={false} />
+    </mesh>
+  );
+}
+
 function Computer() {
   return (
     <group position={[...COMPUTER]}>
       <Solid paint={computer} glow={standby} />
+      <Glass />
     </group>
   );
 }

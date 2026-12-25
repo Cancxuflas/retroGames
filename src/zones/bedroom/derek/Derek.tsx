@@ -29,7 +29,7 @@ const SHADOW_VERTEX = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = p
 const SHADOW_FRAGMENT = `varying vec2 vUv; uniform float strength;
 void main() { gl_FragColor = vec4(0.03, 0.02, 0.05, strength * smoothstep(1.0, 0.15, length(vUv * 2.0 - 1.0))); }`;
 
-export function Derek() {
+export function Derek({ quiet }: { quiet: boolean }) {
   const model = useDisposable(() => new CatModel(), []);
   const place = useRef<Group>(null);
   const body = useRef<Group>(null);
@@ -137,6 +137,7 @@ export function Derek() {
         hint="Acariciar"
         marker={[0, 0.72, 0]}
         highlighted={highlighted}
+        quiet={quiet}
         onHighlight={(on) => useBedroom.setState({ highlighted: on ? 'derek' : null })}
         onUse={() => useBedroom.getState().petDerek?.()}
       >

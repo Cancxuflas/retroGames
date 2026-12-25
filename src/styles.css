@@ -621,6 +621,19 @@ canvas:focus {
   }
 }
 
+/* Ordenador de la habitación; el escritorio trae sus propios estilos. */
+.at-computer {
+  position: fixed;
+  inset: 0;
+}
+.monitor {
+  position: absolute;
+  overflow: hidden;
+}
+.monitor.framed {
+  border-radius: 4px;
+}
+
 /* Interfaz sobre las zonas */
 .hud {
   position: fixed;

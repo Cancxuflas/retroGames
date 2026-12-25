@@ -1,5 +1,6 @@
 import { playSound } from '../../engine/audio';
 import { COMPUTER, LAMP, SWITCH } from './layout';
+import { sitDown } from './route';
 import { type Lights, useBedroom } from './store';
 
 export interface RoomObject {
@@ -39,8 +40,8 @@ export const OBJECTS: readonly RoomObject[] = [
   {
     id: 'ordenador',
     title: 'Ordenador',
-    hint: () => 'Todavía apagado',
-    use: () => useBedroom.setState({ notice: 'El ordenador todavía no arranca. Llegará pronto.' }),
+    hint: () => 'Sentarse a usarlo',
+    use: sitDown,
     marker: [COMPUTER[0], COMPUTER[1] + 0.72, COMPUTER[2]],
   },
 ];

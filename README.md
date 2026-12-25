@@ -43,6 +43,7 @@ src/
     map/    mapa del centro comercial, desde el que se entra a todo
     arcade/ Sala Neón: sala 3D (room/), menú y partidas (ui/)
     bedroom/ mi habitación: muebles, luces y objetos interactivos
+      computer/ el ordenador: escritorio, ventanas y programas
       derek/ mi gato: comportamiento, recorridos, posturas, modelo y voz
     upcoming/ edificios de las zonas que aún no abren
 tests/      pruebas de la lógica, en Node
@@ -54,6 +55,7 @@ Algunas decisiones:
 - **Zonas independientes.** Cada zona se descarga al entrar y libera su memoria gráfica al salir. Solo hay un Canvas 3D.
 - **Un edificio, un dibujo.** Cada edificio del mapa une sus piezas en una sola geometría con el color en los vértices. El mapa entero son unas 40 llamadas de dibujo.
 - **Luces que no se desmontan.** Al apagar una lámpara solo baja su intensidad: quitarla obligaría a recompilar los materiales y daría un tirón.
+- **Un ordenador de HTML.** El escritorio no es una textura: es React colocado justo sobre el cristal del monitor 3D, así que se usa con teclado y lector de pantalla, y funciona aunque falle el 3D. Mover, estirar o apilar ventanas son funciones puras sobre un estado, probadas en Node.
 - **Un gato que decide solo.** El comportamiento de Derek es una máquina de estados sin nada de 3D: recibe tiempo, caricias y luces, y se le lee el estado. Las pruebas simulan una hora de su vida y comprueban que no atraviesa ningún mueble.
 - **Esculpido por código.** El cuerpo de Derek se genera con funciones de distancia y se anima con un esqueleto. Las posturas solo dicen dónde van cadera, cabeza y patas; codos y rodillas se calculan.
 - **Direcciones con almohadilla.** `#/sala-neon/pinball` se puede compartir y recargar en GitHub Pages sin configurar nada.
@@ -87,6 +89,11 @@ Las texturas y geometrías creadas fuera de JSX se piden con `useDisposable`, qu
 
 1. Haz su modelo en `src/zones/bedroom/models.tsx`.
 2. Regístralo en `src/zones/bedroom/objects.ts` con lo que hace. El punto que lo señala, su cartel y su botón salen de ahí.
+
+### Añadir un programa al ordenador
+
+1. Crea su componente en `src/zones/bedroom/computer/programs/`.
+2. Regístralo en `src/zones/bedroom/computer/registry.ts` con su icono y su tamaño. Se descarga al abrirlo y tiene dirección propia: `#/habitacion/ordenador/notas`.
 
 ## Desarrollo
 

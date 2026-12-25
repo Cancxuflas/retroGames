@@ -56,13 +56,11 @@ test('los objetos se usan desde la escena', async ({ page }) => {
   await expect(button(page, 'Lámpara')).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('el teclado maneja las luces y el ordenador avisa de que aún no arranca', async ({ page }) => {
+test('el teclado maneja las luces', async ({ page }) => {
   await openBedroom(page);
   await button(page, 'Luz del techo').focus();
   await page.keyboard.press('Space');
   await expect(button(page, 'Luz del techo')).toHaveAttribute('aria-pressed', 'true');
-  await button(page, 'Ordenador').click();
-  await expect(page.getByRole('status')).toContainText('todavía no arranca');
 });
 
 test('se llega desde el mapa y se vuelve', async ({ page }) => {

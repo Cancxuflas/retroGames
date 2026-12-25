@@ -8,6 +8,8 @@ interface BedroomState {
   /** Objeto señalado con el ratón o con el foco del teclado. */
   highlighted: string | null;
   notice: string | null;
+  /** La cámara ya está delante del ordenador. */
+  seated: boolean;
   /** Lo pone Derek mientras está en la habitación. */
   petDerek: (() => void) | null;
 }
@@ -17,6 +19,7 @@ export const useBedroom = create<BedroomState>()(() => ({
   lamp: true,
   highlighted: null,
   notice: null,
+  seated: false,
   petDerek: null,
 }));
 

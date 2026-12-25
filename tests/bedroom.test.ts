@@ -1,8 +1,11 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ROOM } from '../src/zones/bedroom/layout';
 import { MODELS } from '../src/zones/bedroom/models';
 import { OBJECTS } from '../src/zones/bedroom/objects';
 import { useBedroom } from '../src/zones/bedroom/store';
+
+const go = vi.hoisted(() => vi.fn());
+vi.mock('../src/core/useNavigation', () => ({ useNavigation: { getState: () => ({ go }) } }));
 
 const object = (id: string) => OBJECTS.find((candidate) => candidate.id === id)!;
 const lights = () => {
@@ -35,6 +38,11 @@ describe('Objetos de la habitación', () => {
     expect(lights()).toEqual({ ceiling: true, lamp: true });
     object('lampara').use();
     expect(lights()).toEqual({ ceiling: true, lamp: false });
+  });
+
+  it('el ordenador lleva a su dirección', () => {
+    object('ordenador').use();
+    expect(go).toHaveBeenCalledWith(['habitacion', 'ordenador']);
   });
 
   it('cada objeto dice lo que hará al usarlo', () => {

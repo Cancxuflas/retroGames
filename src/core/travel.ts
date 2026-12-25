@@ -21,5 +21,6 @@ function behindVeil(move: () => void) {
   }, VEIL_MS);
 }
 
-export const enterZone = (id: string) => behindVeil(() => useNavigation.getState().go([id]));
+/** Entra en una zona o, dándole más pasos, directamente en algo de dentro. */
+export const enterZone = (...path: string[]) => behindVeil(() => useNavigation.getState().go(path));
 export const exitZone = () => behindVeil(() => useNavigation.getState().up());
