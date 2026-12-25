@@ -23,12 +23,14 @@ function ZoneStatus() {
 
 /** El único Canvas de la web: monta solo la zona activa. */
 export default function StageCanvas({ zone }: { zone: ZoneModule }) {
-  const { quality, paused, pointing } = useStage();
+  const { quality, paused, pointing, status } = useStage();
+  // Mientras carga no se detiene aunque lo pidan: el telón espera a los primeros fotogramas.
+  const isStill = paused && status !== 'loading';
   return (
     <Canvas
       className="scene"
       style={{ cursor: pointing ? 'pointer' : 'default' }}
-      frameloop={paused ? 'never' : 'always'}
+      frameloop={isStill ? 'never' : 'always'}
       dpr={quality === 0 ? 1 : [1, 1.75]}
       gl={{ antialias: false, powerPreference: 'high-performance' }}
     >

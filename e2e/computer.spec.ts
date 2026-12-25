@@ -92,6 +92,12 @@ test('desde los récords se entra a jugar', async ({ page }) => {
   await expect(page.locator('.veil.on')).toHaveCount(0);
 });
 
+test('la dirección de un juego abre el telón', async ({ page }) => {
+  await page.goto('/#/sala-neon/serpent');
+  await expect(page.getByRole('button', { name: 'Jugar', exact: true })).toBeVisible();
+  await expect(page.locator('.veil.on')).toHaveCount(0);
+});
+
 test('en una pantalla pequeña cada ventana lo ocupa todo @movil', async ({ page }, info) => {
   await openComputer(page, '/ajustes');
   await expect(win(page, 'Ajustes')).toBeVisible();
