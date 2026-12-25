@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { unlock } from '../../../achievements/store';
 import { readSaved, writeSaved } from '../../../core/storage';
 
 export const NOTES_KEY = 'centro-notas';
@@ -45,7 +46,10 @@ export const useNotes = create<NotesState>()((set, get) => {
       const id = Math.max(0, ...get().notes.map((note) => note.id), get().removed?.note.id ?? 0) + 1;
       save([{ id, text: '' }, ...get().notes], { selected: id });
     },
-    write: (text) => save(get().notes.map((note) => (note.id === get().selected ? { ...note, text } : note))),
+    write: (text) => {
+      save(get().notes.map((note) => (note.id === get().selected ? { ...note, text } : note)));
+      if (/\bderek\b/i.test(text)) unlock('dedicatoria');
+    },
     select: (selected) => set({ selected }),
     remove: () => {
       const { notes, selected } = get();

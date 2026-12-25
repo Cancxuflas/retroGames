@@ -340,6 +340,58 @@
 .page dd {
   margin: 0;
 }
+.contacts,
+.achievements {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contacts a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 16px;
+  min-height: 52px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--paper-2);
+  color: inherit;
+  text-decoration: none;
+}
+.contacts a:hover {
+  background: var(--accent);
+  color: #fff;
+}
+.contacts span {
+  overflow-wrap: anywhere;
+}
+.achievements li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--paper-2);
+}
+.achievements .trophy {
+  stroke: #8d7f6c;
+}
+.achievements .done .trophy {
+  stroke: var(--accent);
+}
+.achievements p,
+.achievements span {
+  font-size: 15px;
+  line-height: 1.35;
+}
+.achievements .done span {
+  color: var(--accent);
+  font-weight: 600;
+}
 .records {
   display: grid;
   gap: 6px;

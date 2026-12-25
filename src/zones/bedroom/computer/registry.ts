@@ -1,4 +1,5 @@
 import { type ComponentType, lazy } from 'react';
+import { TROPHY } from '../../../achievements/Trophy';
 import type { Size } from './windows';
 
 export interface Program {
@@ -23,6 +24,22 @@ export const PROGRAMS: readonly Program[] = [
     Component: lazy(() => import('./programs/Projects')),
   },
   {
+    id: 'contacto',
+    title: 'Contacto',
+    icon: 'M3 6h18v12H3zM3 7l9 6.5L21 7',
+    color: '#3f7f63',
+    size: { width: 460, height: 380 },
+    Component: lazy(() => import('./programs/Contact')),
+  },
+  {
+    id: 'logros',
+    title: 'Logros',
+    icon: TROPHY,
+    color: '#8a5fb0',
+    size: { width: 560, height: 480 },
+    Component: lazy(() => import('./programs/Achievements')),
+  },
+  {
     id: 'notas',
     title: 'Notas',
     icon: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5',
@@ -33,7 +50,7 @@ export const PROGRAMS: readonly Program[] = [
   {
     id: 'records',
     title: 'Récords',
-    icon: 'M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 20h8',
+    icon: 'M4 20V11h4v9M10 20V4h4v16M16 20v-6h4v6M3 20h18',
     color: '#cf6a50',
     size: { width: 480, height: 440 },
     Component: lazy(() => import('./programs/Records')),

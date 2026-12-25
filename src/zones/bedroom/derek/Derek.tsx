@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { type Group, MathUtils, Vector3 } from 'three';
+import { countPet } from '../../../achievements/store';
 import { Hotspot } from '../../../core/Hotspot';
 import { reducedMotion } from '../../../core/motion';
 import { useDisposable } from '../../../core/useDisposable';
@@ -41,7 +42,9 @@ export function Derek({ quiet }: { quiet: boolean }) {
 
   useEffect(() => {
     const petDerek = () => {
-      if (brain.pet()) useBedroom.setState({ notice: 'Derek ronronea.' });
+      if (!brain.pet()) return;
+      useBedroom.setState({ notice: 'Derek ronronea.' });
+      countPet();
     };
     useBedroom.setState({ petDerek });
     const stop = useBedroom.subscribe((lights, before) => {

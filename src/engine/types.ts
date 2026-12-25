@@ -86,6 +86,8 @@ export interface Game {
   readonly isOver: boolean;
   /** Título del resultado cuando la partida acaba bien. */
   readonly ending?: string | null;
+  /** Se ha ganado, en los juegos que se pueden ganar. */
+  readonly won?: boolean;
   update(dt: number, input: Input): void;
   draw(ctx: CanvasRenderingContext2D): void;
   /** Jugador automático que anima la pantalla de la máquina en la sala. */

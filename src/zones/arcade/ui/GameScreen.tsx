@@ -1,10 +1,12 @@
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { unlock } from '../../../achievements/store';
 import { SoundButton } from '../../../core/SoundButton';
 import { unlockAudio } from '../../../engine/audio';
 import { live } from '../../../engine/live';
 import { Controls } from '../../../engine/controls';
 import type { Game } from '../../../engine/types';
 import { type GameId, type GameInfo, gameById } from '../../../games/registry';
+import { rewards } from '../rewards';
 import { leaveGame } from '../route';
 import { useArcade } from '../store';
 import { TouchControls } from './TouchControls';
@@ -29,13 +31,24 @@ export function GameScreen({ id, roomReady }: { id: GameId; roomReady: boolean }
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null);
 
+  /** Guarda la puntuación y reparte los logros que merezca. */
+  const settle = useCallback(
+    (game: Pick<Game, 'score' | 'isOver' | 'won'>) => {
+      const before = useArcade.getState().best;
+      const isRecord = useArcade.getState().record(id, game.score);
+      rewards(id, game, before, useArcade.getState().best).forEach(unlock);
+      return isRecord;
+    },
+    [id],
+  );
   const finish = useCallback(
-    ({ score, ending }: Game) => {
-      const isRecord = useArcade.getState().record(id, score);
+    (game: Game) => {
+      const { score, ending } = game;
+      const isRecord = settle(game);
       setResult({ score, isRecord, ending: ending ?? '' });
       setPhase('over');
     },
-    [id],
+    [settle],
   );
   const { restart, score } = useGameLoop(
     canvas,
@@ -61,7 +74,7 @@ export function GameScreen({ id, roomReady }: { id: GameId; roomReady: boolean }
   // Salir a mitad de partida también cuenta para el récord, sea con Esc o con el botón Atrás.
   const lastScore = useRef(score);
   lastScore.current = score;
-  useEffect(() => () => void useArcade.getState().record(id, lastScore.current()), [id]);
+  useEffect(() => () => void settle({ score: lastScore.current(), isOver: false }), [settle]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

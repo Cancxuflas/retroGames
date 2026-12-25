@@ -19,7 +19,7 @@ export default function About() {
         <dd>Intro</dd>
       </dl>
       <h3>Derek</h3>
-      <p>El gato negro de la habitación existe de verdad. Si lo acaricias demasiado, también se marcha.</p>
+      <p>El gato negro de la habitación existe de verdad. Cuando lo acaricias, ronronea igual.</p>
     </div>
   );
 }

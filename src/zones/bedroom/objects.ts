@@ -1,3 +1,4 @@
+import { unlock } from '../../achievements/store';
 import { playSound } from '../../engine/audio';
 import { COMPUTER, LAMP, SWITCH } from './layout';
 import { sitDown } from './route';
@@ -17,6 +18,8 @@ export interface RoomObject {
 function toggle(light: keyof Lights) {
   playSound('switch');
   useBedroom.setState((state) => ({ [light]: !state[light] }));
+  const { ceiling, lamp } = useBedroom.getState();
+  if (!ceiling && !lamp) unlock('oscuras');
 }
 
 /** Para añadir un objeto: regístralo aquí y dale su modelo en `models.tsx`. */

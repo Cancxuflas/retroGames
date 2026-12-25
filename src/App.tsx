@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { News } from './achievements/News';
+import { visitZone } from './achievements/store';
 import { SITE } from './config/site';
 import { Boundary } from './core/Boundary';
 import { useStage } from './core/stage';
 import { useNavigation } from './core/useNavigation';
-import { MAP, openZone } from './zones/registry';
+import { MAP, openZone, ZONES } from './zones/registry';
 
 const StageCanvas = lazy(() => import('./core/StageCanvas'));
 
@@ -24,6 +26,7 @@ function useFonts() {
   return ready;
 }
 
+const OPEN_ZONES = ZONES.filter(({ status }) => status === 'open').map(({ id }) => id);
 const failScene = () => useStage.setState({ status: 'failed' });
 
 const BROKEN = (
@@ -47,6 +50,7 @@ export function App() {
     if (zoneId !== undefined && zone === MAP) useNavigation.getState().replace([]);
   }, [zoneId, zone]);
   useEffect(() => {
+    if (zone !== MAP) visitZone(zone.id, OPEN_ZONES);
     document.title = zone === MAP ? SITE.name : `${zone.title} · ${SITE.name}`;
     return () => useStage.setState({ from: zone.id });
   }, [zone]);
@@ -68,6 +72,7 @@ export function App() {
           <zone.Interface />
         </Suspense>
       </Boundary>
+      <News />
     </>
   );
 }

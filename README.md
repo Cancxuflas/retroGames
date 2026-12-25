@@ -37,7 +37,7 @@ Se juega con teclado (flechas o WASD, espacio, J, K, L, P y Esc) o con botones t
 - **Web Audio** para los efectos, sintetizados por código
 - **Zustand** para el estado, **Vite** para compilar y **Vitest** para las pruebas
 
-Modelos, texturas y sonidos se generan por código. La web no carga imágenes ni archivos de audio; las capturas de `docs/` son solo para esta página.
+Modelos, texturas y sonidos se generan por código. La web no carga imágenes ni archivos de audio; las capturas de `docs/` son solo para esta página, y `public/compartir.jpg`, para la tarjeta que sale al compartir el enlace.
 
 ## Arquitectura
 
@@ -69,7 +69,8 @@ La dirección decide qué se ve. Cada zona aporta una escena 3D y una interfaz H
 
 ```
 src/
-  config/   nombre y descripción del sitio
+  config/   nombre y dirección del sitio, proyectos y contacto
+  achievements/ logros: cuáles hay, cómo se guardan y su anuncio
   core/     navegación, Canvas 3D único, calidad, ajustes y guardado
   engine/   contrato de los juegos, mandos, sonido y utilidades de dibujo
   games/    los juegos y el registro que los reúne
@@ -154,6 +155,15 @@ Las texturas y geometrías creadas fuera de JSX se piden con `useDisposable`, qu
 
 1. Crea su componente en `src/zones/bedroom/computer/programs/`.
 2. Regístralo en `src/zones/bedroom/computer/registry.ts` con su icono y su tamaño. Se descarga al abrirlo y tiene dirección propia: `#/habitacion/ordenador/notas`.
+
+### Añadir un logro
+
+1. Descríbelo en `src/achievements/list.ts`.
+2. Llama a `unlock` donde se consiga. Los de las partidas se deciden en `src/zones/arcade/rewards.ts`.
+
+### Cambiar los datos de contacto
+
+Están en `src/config/contact.ts`. Solo debe ir ahí lo que pueda ver cualquiera.
 
 ### Enseñar un proyecto
 

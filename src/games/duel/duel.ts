@@ -53,6 +53,7 @@ export class Duel implements Game {
   wins: [number, number] = [0, 0];
   timeLeft = ROUND_SECONDS;
   continues = CONTINUES;
+  won = false;
   fighters: [Fighter, Fighter];
   projectiles: Projectile[] = [];
   sparks: Spark[] = [];
@@ -347,6 +348,7 @@ export class Duel implements Game {
         this.bout--;
         this.score += 10000 + this.continues * 5000;
         this.ending = '¡Has ganado el torneo!';
+        this.won = true;
         this.isOver = true;
         this.ctx.play('levelUp');
         return;

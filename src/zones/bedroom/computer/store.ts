@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { visitProgram } from '../../../achievements/store';
 import { readSaved, writeSaved } from '../../../core/storage';
 import { PROGRAMS } from './registry';
 import { WALLPAPERS } from './wallpapers';
@@ -33,7 +34,9 @@ export const useDesktop = create<DesktopState>()((set, get) => ({
   area: { width: 1000, height: 600 },
   open: (id) => {
     const program = PROGRAMS.find((candidate) => candidate.id === id);
-    if (program) get().apply((windows, area) => manager.open(windows, id, program.size, area));
+    if (!program) return;
+    get().apply((windows, area) => manager.open(windows, id, program.size, area));
+    visitProgram(id, PROGRAMS.map((item) => item.id));
   },
   apply: (change) => set(({ windows, area }) => ({ windows: change(windows, area) })),
   resizeArea: (area) => set(({ windows }) => ({ area, windows: manager.refit(windows, area) })),

@@ -35,6 +35,7 @@ export class Racer implements Game {
   score = 0;
   isOver = false;
   ending: string | null = null;
+  won = false;
 
   readonly track: Segment[] = buildTrack();
   readonly length = FINISH * SEGMENT;
@@ -324,7 +325,8 @@ export class Racer implements Game {
       this.phase = 'finish';
       this.clock = 0;
       this.score += Math.round(this.timeLeft * 200) + (RIVALS + 1 - this.position) * 3000;
-      this.ending = this.position === 1 ? '¡Has ganado la carrera!' : `Has llegado en el puesto ${this.position}`;
+      this.won = this.position === 1;
+      this.ending = this.won ? '¡Has ganado la carrera!' : `Has llegado en el puesto ${this.position}`;
       this.say(this.position === 1 ? '¡Victoria!' : '¡Meta!', '#ffd84d', 3);
       this.ctx.play('levelUp');
     } else if (this.timeLeft === 0) {
