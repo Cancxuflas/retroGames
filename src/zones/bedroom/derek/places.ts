@@ -1,6 +1,6 @@
 import { BACK, LEFT } from '../layout';
 import type { Activity } from './pose';
-import type { V } from './vec';
+import type { V } from '../../../core/vec';
 
 type Point = readonly [x: number, z: number];
 type Rest = Extract<Activity, 'sit' | 'loaf' | 'sleep' | 'groom' | 'window'>;

@@ -20,8 +20,8 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { type Bone as Segment, BONES, type Pose, solve, STAND } from './pose';
-import { ball, blend, egg, limb, mesh, type Shape } from './sculpt';
-import { add, cross, dot, scale, sub, unit, type V } from './vec';
+import { ball, blend, egg, limb, mesh, type Shape } from '../../../core/sculpt';
+import { add, cross, dot, scale, sub, unit, type V } from '../../../core/vec';
 
 /** Grosor de cada hueso en sus dos extremos. */
 const THICKNESS: Record<string, readonly [number, number]> = {

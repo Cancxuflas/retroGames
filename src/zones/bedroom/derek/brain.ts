@@ -1,6 +1,6 @@
 import { floorHeight, leap, type Place, PLACES, route } from './places';
 import type { Activity, Motion } from './pose';
-import type { V } from './vec';
+import type { V } from '../../../core/vec';
 
 interface World {
   random: () => number;

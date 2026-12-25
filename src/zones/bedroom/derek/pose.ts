@@ -1,4 +1,4 @@
-import { add, cross, dot, length, mix, scale, sub, unit, type V } from './vec';
+import { add, cross, dot, length, mix, scale, sub, unit, type V } from '../../../core/vec';
 
 /**
  * Postura descrita como la de un títere: dónde van la cadera, el pecho, la cabeza y

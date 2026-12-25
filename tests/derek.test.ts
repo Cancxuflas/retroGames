@@ -3,7 +3,7 @@ import { STEP } from '../src/engine/types';
 import { Brain } from '../src/zones/bedroom/derek/brain';
 import { FURNITURE, isClear, leap, PLACES, route } from '../src/zones/bedroom/derek/places';
 import { type Activity, approach, poseAt, solve, STAND } from '../src/zones/bedroom/derek/pose';
-import { length, sub, type V } from '../src/zones/bedroom/derek/vec';
+import { length, sub, type V } from '../src/core/vec';
 import { COMPUTER } from '../src/zones/bedroom/layout';
 import { seeded } from './helpers';
 
