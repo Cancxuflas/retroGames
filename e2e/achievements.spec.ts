@@ -43,7 +43,10 @@ test('terminar una partida da la primera moneda', async ({ page }) => {
 
 test('el contacto tiene dirección propia y enlaces que funcionan @movil', async ({ page }) => {
   await open(page, 'habitacion/ordenador/contacto');
-  await expect(page.getByRole('dialog', { name: 'Contacto' }).getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', /^https:\/\/github\.com\//);
+  const link = (name: RegExp) => page.getByRole('dialog', { name: 'Contacto' }).getByRole('link', { name });
+  await expect(link(/GitHub/)).toHaveAttribute('href', /^https:\/\/github\.com\//);
+  await expect(link(/LinkedIn/)).toHaveAttribute('href', /^https:\/\/www\.linkedin\.com\/in\//);
+  await expect(link(/Correo/)).toHaveAttribute('href', /^mailto:.+@.+/);
 });
 
 test('el enlace compartido lleva imagen, título y descripción', async ({ page, request }) => {
