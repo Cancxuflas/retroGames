@@ -29,7 +29,7 @@ export const PROJECTS: readonly ProjectEntry[] = [
     repo: 'devown',
     title: 'Devown',
     summary:
-      'Plataforma web y Android para que los profesionales encuentren con quién trabajar: publican una oportunidad, forman equipo con condiciones acordadas y colaboran en un espacio compartido. Es un proyecto final de DAM.',
+      'Plataforma web y Android para que los profesionales encuentren con quién trabajar: publican una oportunidad, forman equipo con condiciones acordadas y colaboran en un espacio compartido. Es mi proyecto final de DAM y lo he hecho en solitario.',
     highlights: [
       'Chat en tiempo real por WebSocket, tareas, entregas y valoraciones al terminar.',
       'Acuerdos con versiones: nadie entra en un proyecto sin aceptar sus condiciones, y cada cambio conserva el anterior.',
