@@ -1,5 +1,5 @@
 import type { Model } from '../../core/Model';
-import { Sign, Solid } from '../map/Solid';
+import { Sign, Solid } from '../../core/Solid';
 import type { BuildingProps } from '../types';
 
 const SCREENS = ['#ff5a4f', '#ff9a3d', '#3dff9a', '#ff4d8d', '#a86bff', '#4b9dff'];

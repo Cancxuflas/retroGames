@@ -71,7 +71,8 @@ export type SoundName =
   | 'rollover'
   | 'plunger'
   | 'knocker'
-  | 'drain';
+  | 'drain'
+  | 'switch';
 
 export interface GameContext {
   /** Generador de números en [0, 1). Se inyecta para poder probar los juegos. */

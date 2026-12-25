@@ -18,5 +18,6 @@ export default defineConfig(({ mode }) => ({
     outDir: mode === 'single' ? 'dist-single' : 'dist',
     chunkSizeWarningLimit: 1500,
   },
-  test: { environment: 'node', include: ['tests/**/*.test.ts'] },
+  // Algunas pruebas simulan partidas enteras: un equipo lento necesita más de los 5 s habituales.
+  test: { environment: 'node', include: ['tests/**/*.test.ts'], testTimeout: 30_000 },
 }));

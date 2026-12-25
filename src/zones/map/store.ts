@@ -10,15 +10,12 @@ interface MapState {
   /** Zona hacia la que viaja la cámara. */
   target: string | null;
   notice: string | null;
-  /** Alto que ocupa la lista de zonas: la cámara encuadra el mapa por encima. */
-  bottom: number;
 }
 
 export const useMap = create<MapState>()(() => ({
   highlighted: null,
   target: null,
   notice: null,
-  bottom: 130,
 }));
 
 export const highlight = (highlighted: string | null) => useMap.setState({ highlighted });

@@ -11,6 +11,8 @@ interface StageState {
   covered: boolean;
   /** Última zona visitada: el mapa arranca desde su puerta. */
   from: string | null;
+  /** Alto que ocupa la barra inferior de la interfaz, en píxeles. */
+  bottom: number;
   /** La zona queda tapada: no se gasta GPU en ella. */
   paused: boolean;
   /** El ratón está sobre algo que se puede pulsar. */
@@ -21,6 +23,7 @@ export const useStage = create<StageState>()(() => ({
   status: 'loading',
   covered: false,
   from: null,
+  bottom: 130,
   quality: isTouch() ? 1 : 2,
   paused: false,
   pointing: false,

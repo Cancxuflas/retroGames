@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { CanvasTexture, Color, SRGBColorSpace } from 'three';
-import { Model } from '../../core/Model';
-import { useDisposable } from '../../core/useDisposable';
+import { Model } from './Model';
+import { useDisposable } from './useDisposable';
 
 interface Props {
   /** Piezas que reciben luz. Debe ser una función estable, definida fuera del componente. */

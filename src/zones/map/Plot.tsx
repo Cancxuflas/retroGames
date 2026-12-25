@@ -54,7 +54,7 @@ export function Plot({ zone }: { zone: Zone }) {
       {on && (
         <Html position={[0, height + 1.6, 0]} center zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
           {/* La lista de zonas ya dice lo mismo a los lectores de pantalla. */}
-          <div className="map-label" style={{ '--color': color } as CSSProperties} aria-hidden="true">
+          <div className="tag" style={{ '--color': color } as CSSProperties} aria-hidden="true">
             <strong>{zone.title}</strong>
             {zone.status === 'soon' ? 'Próximamente' : zone.description}
           </div>

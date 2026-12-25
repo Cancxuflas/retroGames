@@ -3,9 +3,9 @@ import { useRef } from 'react';
 import type { Mesh, MeshBasicMaterial } from 'three';
 import type { Model } from '../../core/Model';
 import { reducedMotion } from '../../core/motion';
+import { Solid } from '../../core/Solid';
 import { ZONES } from '../registry';
 import { FLOOR, WALL_HEIGHT } from './layout';
-import { Solid } from './Solid';
 
 const { width: W, depth: D } = FLOOR;
 

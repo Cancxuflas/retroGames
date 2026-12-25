@@ -1,5 +1,5 @@
 import type { Model } from '../../core/Model';
-import { Sign, Solid } from '../map/Solid';
+import { Sign, Solid } from '../../core/Solid';
 import type { BuildingProps } from '../types';
 
 const paint = (m: Model) => {

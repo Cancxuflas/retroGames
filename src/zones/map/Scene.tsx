@@ -1,8 +1,7 @@
-import { useThree } from '@react-three/fiber';
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
-import { useEffect, useLayoutEffect } from 'react';
-import { PCFShadowMap } from 'three';
+import { useEffect } from 'react';
 import { useStage } from '../../core/stage';
+import { useStaticShadows } from '../../core/useStaticShadows';
 import { ZONES } from '../registry';
 import { MapCamera } from './MapCamera';
 import { Plaza } from './Plaza';
@@ -10,24 +9,13 @@ import { Plot } from './Plot';
 import { useMap } from './store';
 
 export default function MapScene() {
-  const gl = useThree((state) => state.gl);
   const quality = useStage((state) => state.quality);
   const pointing = useMap((state) =>
     ZONES.some(({ id, status }) => id === state.highlighted && status === 'open'),
   );
   useEffect(() => useStage.setState({ pointing }), [pointing]);
 
-  // Nada de lo que da sombra se mueve: se calcula una vez y no en cada fotograma.
-  useLayoutEffect(() => {
-    gl.shadowMap.enabled = true;
-    gl.shadowMap.type = PCFShadowMap;
-    gl.shadowMap.autoUpdate = false;
-    gl.shadowMap.needsUpdate = true;
-    return () => {
-      gl.shadowMap.enabled = false;
-      gl.shadowMap.autoUpdate = true;
-    };
-  }, [gl]);
+  useStaticShadows();
 
   return (
     <>

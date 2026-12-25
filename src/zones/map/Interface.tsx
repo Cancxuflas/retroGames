@@ -1,36 +1,24 @@
-import { type CSSProperties, useEffect, useRef } from 'react';
+import { type CSSProperties, useEffect } from 'react';
 import { SITE } from '../../config/site';
 import { SoundButton } from '../../core/SoundButton';
 import { useStage } from '../../core/stage';
+import { useBottomBar } from '../../core/useBottomBar';
+import { useNotice } from '../../core/useNotice';
 import { unlockAudio } from '../../engine/audio';
 import { ZONES } from '../registry';
 import { highlight, selectZone, useMap } from './store';
 
+const clearNotice = () => useMap.setState({ notice: null });
+
 export default function MapInterface() {
   const { highlighted, target, notice } = useMap();
   const failed = useStage((state) => state.status === 'failed');
-  const list = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const observer = new ResizeObserver(() =>
-      useMap.setState({ bottom: innerHeight - list.current!.getBoundingClientRect().top }),
-    );
-    observer.observe(list.current!);
-    observer.observe(document.documentElement);
-    return () => {
-      observer.disconnect();
-      useMap.setState({ highlighted: null, target: null, notice: null });
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => useMap.setState({ notice: null }), 3500);
-    return () => clearTimeout(timer);
-  }, [notice]);
+  const list = useBottomBar<HTMLElement>();
+  useNotice(notice, clearNotice);
+  useEffect(() => () => useMap.setState({ highlighted: null, target: null, notice: null }), []);
 
   return (
-    <main className={target ? 'map leaving' : 'map'}>
+    <main className={target ? 'hud leaving' : 'hud'}>
       <header>
         <div>
           <h1>{SITE.name}</h1>

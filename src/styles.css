@@ -81,6 +81,7 @@ canvas:focus {
 .ghost {
   min-height: 44px;
   padding: 0 16px;
+  white-space: nowrap;
   border: 1px solid rgb(255 255 255 / 0.28);
   border-radius: 8px;
   background: rgb(7 4 26 / 0.72);
@@ -599,13 +600,13 @@ canvas:focus {
   display: flex;
   gap: 10px;
 }
-.lobby .tools {
+.tools {
   flex-wrap: wrap;
   justify-content: flex-end;
 }
 
-/* Mapa */
-.map {
+/* Interfaz sobre las zonas */
+.hud {
   position: fixed;
   inset: 0;
   display: flex;
@@ -614,28 +615,56 @@ canvas:focus {
   pointer-events: none;
   transition: opacity 0.35s;
 }
-.map.leaving {
+.hud.leaving {
   opacity: 0;
 }
-.map button {
+.hud nav.objects {
+  display: flex;
+  gap: 10px;
+}
+.object {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 24px;
+  background: rgb(24 18 34 / 0.86);
+}
+.object.on {
+  background: #4a3a4e;
+}
+.object i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #d9cfe0;
+}
+.object[aria-pressed='true'] i {
+  border-color: #ffd28a;
+  background: #ffd28a;
+  box-shadow: 0 0 10px #ffb35c;
+}
+.hud button {
   pointer-events: auto;
 }
-.map header {
+.hud header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
   padding: 18px 22px;
 }
-.map h1 {
+.hud h1 {
   font-size: clamp(26px, 3.4vw, 42px);
   font-weight: 700;
   line-height: 1.05;
 }
-.map header p {
+.hud header p {
   opacity: 0.85;
 }
-.map nav {
+.hud nav {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -676,27 +705,27 @@ canvas:focus {
   font-weight: 600;
   color: #ffd9a0;
 }
-.map-label {
+.tag {
   width: max-content;
   max-width: 230px;
   padding: 8px 14px;
   text-align: center;
   border-radius: 10px;
   background: rgb(12 14 34 / 0.92);
-  border-bottom: 3px solid var(--color);
+  border-bottom: 3px solid var(--color, #ffd28a);
   pointer-events: none;
   font-size: 14px;
   line-height: 1.35;
 }
-.map-label strong {
+.tag strong {
   display: block;
   font-size: 18px;
 }
 @media (max-width: 760px) {
-  .map header {
+  .hud header {
     padding: 12px 14px;
   }
-  .map nav {
+  .hud nav {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
@@ -713,19 +742,19 @@ canvas:focus {
     grid-column: span 2;
   }
   .place .about-place,
-  .map header p:not(.notice) {
+  .hud header p:not(.notice) {
     display: none;
   }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  .map header {
+  .hud header {
     padding: 8px 14px;
   }
-  .map header p:not(.notice),
+  .hud header p:not(.notice),
   .place .about-place {
     display: none;
   }
-  .map nav {
+  .hud nav {
     flex-wrap: nowrap;
     padding: 6px 12px 10px;
   }

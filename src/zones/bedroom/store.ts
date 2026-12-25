@@ -1,0 +1,20 @@
+import { create } from 'zustand';
+
+interface BedroomState {
+  /** Luz del techo, la del interruptor de la pared. */
+  ceiling: boolean;
+  /** Lámpara de la mesilla. */
+  lamp: boolean;
+  /** Objeto señalado con el ratón o con el foco del teclado. */
+  highlighted: string | null;
+  notice: string | null;
+}
+
+export const useBedroom = create<BedroomState>()(() => ({
+  ceiling: false,
+  lamp: true,
+  highlighted: null,
+  notice: null,
+}));
+
+export type Lights = Pick<BedroomState, 'ceiling' | 'lamp'>;

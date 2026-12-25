@@ -6,6 +6,11 @@ const arcade = {
   Interface: () => import('./arcade/Interface'),
 };
 
+const bedroom = {
+  Scene: () => import('./bedroom/Scene'),
+  Interface: () => import('./bedroom/Interface'),
+};
+
 /** Punto de partida: la dirección vacía. */
 export const MAP: ZoneModule = {
   id: '',
@@ -36,15 +41,19 @@ export const ZONES: readonly Zone[] = [
   },
   {
     id: 'habitacion',
-    status: 'soon',
+    status: 'open',
     title: 'Mi habitación',
-    description: 'Mi cuarto, mi ordenador y Derek, el gato.',
+    description: 'Mi cuarto, con luces que puedes encender y apagar.',
+    loading: 'Abriendo la puerta…',
+    Scene: lazy(bedroom.Scene),
+    Interface: lazy(bedroom.Interface),
+    preload: () => Promise.all([bedroom.Scene(), bedroom.Interface()]),
     place: {
       at: [-7.8, 0.4],
       facing: Math.PI / 2,
       size: [5, 4.4, 4.6],
       color: '#ffb35c',
-      Building: lazy(() => import('./upcoming/House')),
+      Building: lazy(() => import('./bedroom/Building')),
     },
   },
   {
