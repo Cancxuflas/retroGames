@@ -1,6 +1,6 @@
 # Un centro comercial en 3D, en el navegador
 
-Un sitio que se explora: una **sala recreativa** con siete juegos propios y **mi habitación**, con un ordenador que funciona, mis proyectos y mi gato Derek.
+Un sitio que se explora: una **sala recreativa** con ocho juegos propios y **mi habitación**, con un ordenador que funciona, mis proyectos y mi gato Derek.
 
 ![Mapa del centro comercial, con sus cinco edificios](docs/mapa.jpg)
 
@@ -12,14 +12,15 @@ Un sitio que se explora: una **sala recreativa** con siete juegos propios y **mi
 | **Sala Neón.** Las pantallas no son vídeos: cada máquina juega sola con la misma lógica que la partida real. | **Pinball Nova.** Una mesa en 3D con física y reglamento propios. |
 | ![Combate de Duelo Neón](docs/duelo.jpg) | ![Habitación de noche con Derek en la alfombra](docs/habitacion.jpg) |
 | **Duelo Neón.** Luchadores animados con un esqueleto, sin sprites. | **Mi habitación.** Luces que se encienden y un gato que decide solo qué hacer. |
-| ![Programa de proyectos en el ordenador](docs/proyectos.jpg) | |
-| **El ordenador.** Ventanas, notas, récords y proyectos con datos de GitHub. | |
+| ![La pinza de La Zarpa con un peluche cogido](docs/zarpa.jpg) | ![Programa de proyectos en el ordenador](docs/proyectos.jpg) |
+| **La Zarpa.** Máquina de gancho con peluches blandos. Los que ganas acaban en la habitación. | **El ordenador.** Ventanas, notas, récords y proyectos con datos de GitHub. |
 
 ## Juegos
 
 | Juego | De qué va |
 | --- | --- |
 | **Pinball Nova** | Una mesa completa en 3D: rampas, bumpers, misiones, multiplicadores, multibola y jackpots |
+| **La Zarpa** | Una máquina de gancho: cinco intentos, pinza que se balancea y motor que afloja. Los peluches ganados se quedan en la habitación y se mueven arrastrándolos |
 | **Duelo Neón** | Lucha uno contra uno: cuatro luchadores, un jefe final, técnicas con combinaciones, combos y súper |
 | **Ruta Neón** | Carreras por cinco paisajes con rivales, tráfico, derrapes, rebufo y turbo |
 | **Tragapilas** | Laberinto con cuatro robots, cada uno con su forma de perseguirte |
@@ -33,7 +34,7 @@ Se juega con teclado (flechas o WASD, espacio, J, K, L, P y Esc) o con botones t
 
 - **TypeScript** en modo estricto y **React** para la interfaz
 - **Three.js** con **React Three Fiber** para la sala
-- **Canvas 2D** para los juegos y física propia para el pinball, sin motores
+- **Canvas 2D** para los juegos y física propia para el pinball y los peluches, sin motores
 - **Web Audio** para los efectos, sintetizados por código
 - **Zustand** para el estado, **Vite** para compilar y **Vitest** para las pruebas
 
@@ -52,7 +53,8 @@ flowchart TD
   SCENE <--> STORE["Estado de la zona<br/>Zustand"]
   UI <--> STORE
   subgraph logic["Lógica sin React ni navegador, probada en Node"]
-    GAMES["games/<br/>siete juegos"]
+    GAMES["games/<br/>ocho juegos"]
+    TOY["plushes/<br/>peluches blandos"]
     CAT["derek/<br/>comportamiento"]
     WIN["computer/<br/>ventanas"]
   end
@@ -77,11 +79,14 @@ src/
     duel/   lucha: golpes, luchadores, IA, poses y escenarios
     racer/  coches: circuito, física, tráfico y dibujo
     pinball/ plano de la mesa, física, reglamento y marcador
+    claw/   máquina de gancho: medidas, pinza y partida
+  plushes/  peluches: cuáles hay, física, escultura, tela y los ganados
   zones/    registro de zonas y una carpeta por zona
     map/    mapa del centro comercial, desde el que se entra a todo
     arcade/ Sala Neón: sala 3D (room/), menú y partidas (ui/)
     bedroom/ mi habitación: muebles, luces y objetos interactivos
       computer/ el ordenador: escritorio, ventanas y programas
+      toys/ los peluches ganados: dónde se apoyan y cómo se arrastran
       derek/ mi gato: comportamiento, recorridos, posturas, modelo y voz
     upcoming/ edificios de las zonas que aún no abren
 tests/      pruebas de la lógica, en Node
@@ -107,7 +112,8 @@ Algunas decisiones:
 - **Un pinball con medidas reales.** La mesa está en pulgadas, con 6,5° de caída, bola de acero y palas que transmiten su giro: se puede parar la bola y apuntar. La física avanza 960 veces por segundo para que nada atraviese una pared.
 - **Reglas separadas de la física.** El reglamento del pinball solo recibe lo que la bola ha tocado, y se prueba sin simular nada.
 - **Bola cromada barata.** Un shader calcula qué punto de la mesa refleja cada píxel, en lugar de volver a dibujar la escena para cada bola.
-- **Calidad adaptable.** Si el equipo va justo, la sala quita los reflejos y baja la resolución. Durante la partida la escena 3D se detiene, salvo en el pinball, que se juega sobre el propio mueble.
+- **Peluches blandos de verdad.** Cada uno es un puñado de bolas que tienden a volver a su forma, así que se aplastan, ruedan y se enganchan en los dedos. La pinza no decide si hay premio: tiene un motor flojo, rozamiento y tres dedos, y lo demás es física. Las pruebas comprueban que, apuntando bien, sale premio cerca de la mitad de las veces. La misma física los deja caer en la cama o en el escritorio, y se detiene cuando nadie se mueve.
+- **Calidad adaptable.** Si el equipo va justo, la sala quita los reflejos y baja la resolución. Durante la partida la escena 3D se detiene, salvo en el pinball y La Zarpa, que se juegan sobre su propio mueble.
 
 ### Rendimiento
 
@@ -119,9 +125,11 @@ La sala recreativa era la zona más pesada. Medida en Chrome en mi equipo, con e
 | Texturas subidas por fotograma | 3,8 | 1,1 |
 | Fotogramas por segundo | 28 | 93 |
 
+La Zarpa llegó después: con ella son unas 207 llamadas y entre 69 y 76 fotogramas por segundo en la misma prueba. De lejos usa esculturas más sencillas; las detalladas se hacen al acercarse.
+
 - Las piezas quietas de cada máquina se unen en una sola geometría, con el color en los vértices.
 - Las máquinas repintan su pantalla 14 veces por segundo; la que señalas, 30.
-- El suelo no refleja el interior del pinball, que el mueble tapa.
+- El suelo no refleja el interior del pinball ni el de La Zarpa, que el mueble tapa.
 - Los materiales de cada zona se compilan a la vez y en segundo plano, detrás del telón. El primer fotograma ya no los compila de uno en uno con la página parada.
 
 ### Accesibilidad
@@ -136,6 +144,11 @@ La sala recreativa era la zona más pesada. Medida en Chrome en mi equipo, con e
 1. Crea una clase que implemente `Game` en `src/games/`.
 2. Regístrala en `src/games/registry.ts`.
 3. Asígnale una máquina en `src/zones/arcade/room/layout.ts`.
+
+### Añadir un peluche
+
+1. Descríbelo en `src/plushes/kinds.ts`: puntos, cuántos hay y las bolas de su cuerpo.
+2. Esculpe su diseño en `src/plushes/sculpt.ts` con esas mismas medidas.
 
 ### Añadir una zona
 
