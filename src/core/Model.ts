@@ -15,6 +15,13 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 export type Vec3 = readonly [number, number, number];
 
+const transform = (at: Vec3, turn: Vec3) =>
+  new Matrix4().compose(
+    new Vector3(...at),
+    new Quaternion().setFromEuler(new Euler(...turn)),
+    new Vector3(1, 1, 1),
+  );
+
 /**
  * Junta muchas piezas sencillas en una sola geometría con el color en los vértices:
  * un edificio entero se dibuja de una vez. En todas, `at` es el centro de la base.
@@ -22,18 +29,13 @@ export type Vec3 = readonly [number, number, number];
 export class Model {
   private readonly parts: BufferGeometry[] = [];
 
-  add(geometry: BufferGeometry, color: string, at: Vec3, turn: Vec3 = [0, 0, 0]): this {
+  /** Un color por encima de 1 brilla con el efecto de resplandor. */
+  add(geometry: BufferGeometry, color: string | Color, at: Vec3 = [0, 0, 0], turn: Vec3 = [0, 0, 0]): this {
     const part = geometry.index ? geometry.toNonIndexed() : geometry;
     if (part !== geometry) geometry.dispose();
     part.deleteAttribute('uv');
     part.clearGroups();
-    part.applyMatrix4(
-      new Matrix4().compose(
-        new Vector3(...at),
-        new Quaternion().setFromEuler(new Euler(...turn)),
-        new Vector3(1, 1, 1),
-      ),
-    );
+    part.applyMatrix4(transform(at, turn));
     const { r, g, b } = new Color(color);
     const count = part.getAttribute('position').count;
     const colors = new Float32Array(count * 3);
@@ -62,9 +64,24 @@ export class Model {
     return this.add(new SphereGeometry(radius, 20, 14).scale(1, squash, 1), color, at);
   }
 
+  /** Piezas colocadas respecto a un origen propio, que puede estar girado. */
+  group(at: Vec3, turn: Vec3, paint: (model: Model) => void): this {
+    const inner = new Model();
+    paint(inner);
+    this.parts.push(inner.build().applyMatrix4(transform(at, turn)));
+    return this;
+  }
+
   build(): BufferGeometry {
     const merged = mergeGeometries(this.parts);
     for (const part of this.parts) part.dispose();
     return merged;
   }
+}
+
+/** Geometría de lo que pinte `paint`; quien la pide debe liberarla. */
+export function build(paint: (model: Model) => void): BufferGeometry {
+  const model = new Model();
+  paint(model);
+  return model.build();
 }

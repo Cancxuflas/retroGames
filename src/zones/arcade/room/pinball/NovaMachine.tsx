@@ -1,8 +1,10 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import {
+  BoxGeometry,
   type BufferGeometry,
   CanvasTexture,
+  CylinderGeometry,
   ExtrudeGeometry,
   type Group,
   MathUtils,
@@ -10,6 +12,7 @@ import {
   Shape,
   SRGBColorSpace,
 } from 'three';
+import { build, type Model } from '../../../../core/Model';
 import { useDisposable } from '../../../../core/useDisposable';
 import { live } from '../../../../engine/live';
 import { STEP } from '../../../../engine/types';
@@ -19,12 +22,15 @@ import { TABLE } from '../../../../games/pinball/table';
 import { selectGame } from '../../route';
 import { useArcade } from '../../store';
 import { type PinballSpot, TABLE_POSE } from '../layout';
+import { paintLegs } from '../Pinball';
 import { glassMaterial, TableModel } from './TableModel';
 import { glassTexture, novaBackglass } from './textures';
 
 const { width: W, length: L } = TABLE;
 const SIDE = 1.1;
 const DISPLAY_FRAME = 1 / 20;
+/** Capa que la cámara ve y el reflejo del suelo no: desde abajo, el mueble tapa la mesa. */
+const TABLE_LAYER = 1;
 const demo = () => new Pinball({ random: Math.random, play: () => {} });
 
 /** Lateral del mueble: más alto por el fondo, como los de verdad. */
@@ -40,6 +46,31 @@ function sidePanel(): BufferGeometry {
     .rotateX(Math.PI / 2);
 }
 
+/** Mueble que rodea la mesa, en pulgadas y con los ejes de la mesa. */
+function paintBody(m: Model) {
+  const width = W + SIDE * 2;
+  for (const x of [-SIDE, W]) m.add(sidePanel(), '#2a1158', [x, 0, 0]);
+  m.add(new BoxGeometry(width, 1.1, 11.2), '#2a1158', [W / 2, -0.55, -3.4]);
+  m.add(new BoxGeometry(width, 1.1, 14), '#160a30', [W / 2, L + 0.55, -2]);
+  m.add(new BoxGeometry(W, L, 0.6), '#160a30', [W / 2, L / 2, -8.6]);
+  // Barra de cierre
+  m.add(new BoxGeometry(width + 0.3, 1.6, 0.5), '#d8d4ea', [W / 2, -0.55, 2.35]);
+}
+
+/** Tubo de neón del frontal y botones de las palas. */
+function paintTrim(m: Model) {
+  m.add(new BoxGeometry(W + SIDE * 2, 0.12, 0.5), '#ff3d9a', [W / 2, -1.18, -7.6]);
+  for (const x of [-SIDE - 0.15, W + SIDE + 0.15]) {
+    m.add(new CylinderGeometry(0.5, 0.5, 0.35, 20), '#ff8a1f', [x, 2.6, 0.6], [0, 0, Math.PI / 2]);
+  }
+}
+
+/** Cabezal y patas, en metros. */
+function paintStand(m: Model) {
+  m.add(new BoxGeometry(0.82, 0.76, 0.2), '#1a0d38', [0, 1.55, -0.62]);
+  paintLegs(m, 0.31);
+}
+
 function canvasTexture(canvas: HTMLCanvasElement) {
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
@@ -49,7 +80,16 @@ function canvasTexture(canvas: HTMLCanvasElement) {
 /** Pinball Nova: la partida ocurre sobre este mismo mueble, tanto de demostración como al jugar. */
 export function NovaMachine({ spot }: { spot: PinballSpot }) {
   const renderer = useThree((state) => state.gl);
-  const table = useDisposable(() => new TableModel(renderer), [renderer]);
+  const camera = useThree((state) => state.camera);
+  const table = useDisposable(() => {
+    const model = new TableModel(renderer);
+    model.group.traverse((part) => part.layers.set(TABLE_LAYER));
+    return model;
+  }, [renderer]);
+  useLayoutEffect(() => {
+    camera.layers.enable(TABLE_LAYER);
+    return () => camera.layers.disable(TABLE_LAYER);
+  }, [camera]);
 
   const parts = useDisposable(() => {
     const canvas = document.createElement('canvas');
@@ -57,7 +97,9 @@ export function NovaMachine({ spot }: { spot: PinballSpot }) {
     canvas.height = DISPLAY_SCREEN.height;
     const reflection = canvasTexture(glassTexture());
     return {
-      side: sidePanel(),
+      body: build(paintBody),
+      trim: build(paintTrim),
+      stand: build(paintStand),
       reflection,
       glass: glassMaterial(reflection),
       backglass: canvasTexture(novaBackglass()),
@@ -127,7 +169,12 @@ export function NovaMachine({ spot }: { spot: PinballSpot }) {
         >
           <group ref={shaken}>
             <primitive object={table.group} />
-            <Cabinet side={parts.side} />
+            <mesh geometry={parts.body}>
+              <meshStandardMaterial vertexColors roughness={0.42} metalness={0.35} />
+            </mesh>
+            <mesh geometry={parts.trim}>
+              <meshBasicMaterial vertexColors toneMapped={false} />
+            </mesh>
             <mesh position={[W / 2, L / 2, 3.4]} rotation-x={0.064} material={parts.glass} renderOrder={5}>
               <planeGeometry args={[W, L]} />
             </mesh>
@@ -135,9 +182,8 @@ export function NovaMachine({ spot }: { spot: PinballSpot }) {
         </group>
       </group>
 
-      <mesh position={[0, 1.55, -0.62]}>
-        <boxGeometry args={[0.82, 0.76, 0.2]} />
-        <meshStandardMaterial color="#1a0d38" roughness={0.45} metalness={0.3} />
+      <mesh geometry={parts.stand}>
+        <meshStandardMaterial vertexColors roughness={0.4} metalness={0.4} />
       </mesh>
       <mesh position={[0, 1.55, -0.517]}>
         <planeGeometry args={[0.76, 0.668]} />
@@ -147,54 +193,6 @@ export function NovaMachine({ spot }: { spot: PinballSpot }) {
         <planeGeometry args={[0.66, 0.165]} />
         <meshBasicMaterial map={parts.display} toneMapped={false} />
       </mesh>
-      {[-0.31, 0.31].flatMap((x) =>
-        [-0.5, 0.74].map((z) => (
-          <mesh key={`${x}${z}`} position={[x, 0.36, z]}>
-            <boxGeometry args={[0.05, 0.74, 0.05]} />
-            <meshStandardMaterial color="#c9c4e0" metalness={0.9} roughness={0.3} />
-          </mesh>
-        )),
-      )}
     </group>
-  );
-}
-
-function Cabinet({ side }: { side: BufferGeometry }) {
-  const width = W + SIDE * 2;
-  return (
-    <>
-      {[-SIDE, W].map((x) => (
-        <mesh key={x} geometry={side} position-x={x}>
-          <meshStandardMaterial color="#2a1158" roughness={0.4} metalness={0.3} />
-        </mesh>
-      ))}
-      <mesh position={[W / 2, -0.55, -3.4]}>
-        <boxGeometry args={[width, 1.1, 11.2]} />
-        <meshStandardMaterial color="#2a1158" roughness={0.4} metalness={0.3} />
-      </mesh>
-      <mesh position={[W / 2, L + 0.55, -2]}>
-        <boxGeometry args={[width, 1.1, 14]} />
-        <meshStandardMaterial color="#160a30" roughness={0.6} />
-      </mesh>
-      <mesh position={[W / 2, L / 2, -8.6]}>
-        <boxGeometry args={[W, L, 0.6]} />
-        <meshStandardMaterial color="#160a30" roughness={0.6} />
-      </mesh>
-      {/* Barra de cierre y tubo de neón del frontal */}
-      <mesh position={[W / 2, -0.55, 2.35]}>
-        <boxGeometry args={[width + 0.3, 1.6, 0.5]} />
-        <meshStandardMaterial color="#d8d4ea" metalness={0.95} roughness={0.25} />
-      </mesh>
-      <mesh position={[W / 2, -1.18, -7.6]}>
-        <boxGeometry args={[width, 0.12, 0.5]} />
-        <meshBasicMaterial color="#ff3d9a" toneMapped={false} />
-      </mesh>
-      {[-SIDE - 0.15, W + SIDE + 0.15].map((x) => (
-        <mesh key={x} position={[x, 2.6, 0.6]} rotation-z={Math.PI / 2}>
-          <cylinderGeometry args={[0.5, 0.5, 0.35, 20]} />
-          <meshBasicMaterial color="#ff8a1f" toneMapped={false} />
-        </mesh>
-      ))}
-    </>
   );
 }

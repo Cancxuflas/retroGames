@@ -1,8 +1,9 @@
+import { build } from '../../../core/Model';
 import { useDisposable } from '../../../core/useDisposable';
 import { Cabinet } from './Cabinet';
 import { FloorReflector } from './FloorReflector';
 import { CABINETS, PINBALLS, ROOM } from './layout';
-import { MuncherSign, NeonRing, NeonTube } from './Neon';
+import { paintNeon } from './neon';
 import { NovaMachine } from './pinball/NovaMachine';
 import { Pinball } from './Pinball';
 import { floorTexture, wallTexture } from './textures';
@@ -10,7 +11,6 @@ import { floorTexture, wallTexture } from './textures';
 const DEPTH = ROOM.front - ROOM.back;
 const CENTER_Z = (ROOM.front + ROOM.back) / 2;
 const CYAN = '#22e6ff';
-const VIOLET = '#7a3dff';
 const MAGENTA = '#ff2fa8';
 
 export function Room({ reflections }: { reflections: boolean }) {
@@ -20,7 +20,7 @@ export function Room({ reflections }: { reflections: boolean }) {
       <fog attach="fog" args={['#0a0524', 7, 17]} />
       <Lights />
       <Shell reflections={reflections} />
-      <BackWall />
+      <Neon />
       {CABINETS.map((spot, i) => (
         <Cabinet key={spot.key} spot={spot} index={i} />
       ))}
@@ -61,29 +61,14 @@ function Shell({ reflections }: { reflections: boolean }) {
   return (
     <>
       {([-1, 1] as const).map((x) => (
-        <group key={x}>
-          <mesh
-            position={[(x * ROOM.width) / 2, ROOM.height / 2, CENTER_Z]}
-            rotation-y={(-x * Math.PI) / 2}
-          >
-            <planeGeometry args={[DEPTH, ROOM.height]} />
-            <meshStandardMaterial map={side} bumpMap={side} bumpScale={2} roughness={0.85} />
-          </mesh>
-          <NeonTube
-            position={[x * (ROOM.width / 2 - 0.06), ROOM.height - 0.12, CENTER_Z]}
-            length={DEPTH - 0.3}
-            horizontal="z"
-            color={x < 0 ? MAGENTA : VIOLET}
-            power={1.8}
-          />
-          <NeonTube
-            position={[x * (ROOM.width / 2 - 0.05), 0.06, CENTER_Z]}
-            length={DEPTH - 0.3}
-            horizontal="z"
-            color={VIOLET}
-            power={1.3}
-          />
-        </group>
+        <mesh
+          key={x}
+          position={[(x * ROOM.width) / 2, ROOM.height / 2, CENTER_Z]}
+          rotation-y={(-x * Math.PI) / 2}
+        >
+          <planeGeometry args={[DEPTH, ROOM.height]} />
+          <meshStandardMaterial map={side} bumpMap={side} bumpScale={2} roughness={0.85} />
+        </mesh>
       ))}
       <mesh position={[0, ROOM.height / 2, ROOM.back]}>
         <planeGeometry args={[ROOM.width, ROOM.height]} />
@@ -119,17 +104,11 @@ function Shell({ reflections }: { reflections: boolean }) {
   );
 }
 
-function BackWall() {
-  const z = ROOM.back + 0.06;
+function Neon() {
+  const geometry = useDisposable(() => build(paintNeon), []);
   return (
-    <>
-      {[-1.36, 0, 1.36].map((x) => (
-        <NeonTube key={x} position={[x, 1.15, z]} length={1.9} color={CYAN} />
-      ))}
-      {[0, 1, 2, 3, 4].map((i) => (
-        <NeonRing key={i} position={[-2.5 + i * 0.42, 2.72, z]} radius={0.15} color={CYAN} />
-      ))}
-      <MuncherSign position={[0.55, 2.72, z]} />
-    </>
+    <mesh geometry={geometry}>
+      <meshBasicMaterial vertexColors toneMapped={false} />
+    </mesh>
   );
 }

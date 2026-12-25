@@ -6,10 +6,12 @@ import type { GameInfo } from '../../../games/registry';
 import { useArcade } from '../store';
 
 const SCALE = 0.5;
-const FRAME = 1 / 20;
+/** Cada cuánto se repinta; la que se señala va más fluida. */
+const FRAME = 1 / 14;
+const FOCUSED_FRAME = 1 / 30;
 
 /** Pantalla viva: la máquina juega sola con la misma lógica que usa el jugador. */
-export function useAttractScreen(info: GameInfo, offset: number) {
+export function useAttractScreen(info: GameInfo, machine: string, offset: number) {
   const screen = useMemo(() => {
     const canvas = document.createElement('canvas');
     canvas.width = info.screen.width * SCALE;
@@ -31,13 +33,15 @@ export function useAttractScreen(info: GameInfo, offset: number) {
   // El desfase reparte los redibujados entre fotogramas distintos.
   const clock = useRef(offset);
   useFrame((_, delta) => {
-    if (useArcade.getState().view === 'play') return;
+    const { view, highlighted } = useArcade.getState();
+    if (view === 'play') return;
     clock.current += Math.min(delta, 0.1);
-    if (clock.current < FRAME) return;
+    const frame = highlighted === machine ? FOCUSED_FRAME : FRAME;
+    if (clock.current < frame) return;
     const steps = Math.min(6, Math.floor(clock.current / STEP));
-    clock.current = 0;
+    clock.current -= steps * STEP;
     for (let i = 0; i < steps; i++) screen.game.update(STEP, screen.game.autopilot());
-    if (screen.game.isOver && (screen.overTime += FRAME) > 1.5) {
+    if (screen.game.isOver && (screen.overTime += frame) > 1.5) {
       screen.game = screen.start();
       screen.overTime = 0;
     }

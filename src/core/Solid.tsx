@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { CanvasTexture, Color, SRGBColorSpace } from 'three';
-import { Model } from './Model';
+import { build, type Model } from './Model';
 import { useDisposable } from './useDisposable';
 
 interface Props {
@@ -19,14 +19,7 @@ const DIM = { body: '#c6c8dc', glow: 0.55 };
 
 /** Modelo estático en uno o dos dibujos, con todos sus colores en los vértices. */
 export function Solid({ paint, glow, open = true, shadow = true }: Props) {
-  const geometry = useDisposable(() => {
-    const build = (draw: (model: Model) => void) => {
-      const model = new Model();
-      draw(model);
-      return model.build();
-    };
-    return { body: build(paint), ...(glow && { glow: build(glow) }) };
-  }, [paint, glow]);
+  const geometry = useDisposable(() => ({ body: build(paint), ...(glow && { glow: build(glow) }) }), [paint, glow]);
   const look = open ? LIT : DIM;
   const glowColor = useMemo(() => new Color().setScalar(look.glow), [look]);
   return (
