@@ -1,6 +1,6 @@
 import { type CSSProperties, useEffect } from 'react';
 import { SITE } from '../../config/site';
-import { SoundButton } from '../../core/SoundButton';
+import { SoundControls } from '../../core/SoundControls';
 import { useStage } from '../../core/stage';
 import { useBottomBar } from '../../core/useBottomBar';
 import { useNotice } from '../../core/useNotice';
@@ -29,7 +29,7 @@ export default function MapInterface() {
                 : 'Elige adónde quieres ir')}
           </p>
         </div>
-        <SoundButton />
+        <SoundControls />
       </header>
       <nav ref={list} aria-label="Zonas">
         {ZONES.map((zone) => (

@@ -605,6 +605,22 @@ canvas:focus {
   justify-content: flex-end;
 }
 
+.sound {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sound input {
+  width: 96px;
+  accent-color: #ffd28a;
+  pointer-events: auto;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .sound input {
+    display: none;
+  }
+}
+
 /* Interfaz sobre las zonas */
 .hud {
   position: fixed;

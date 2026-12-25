@@ -1,5 +1,5 @@
 import { type CSSProperties, useEffect } from 'react';
-import { SoundButton } from '../../../core/SoundButton';
+import { SoundControls } from '../../../core/SoundControls';
 import { exitZone } from '../../../core/travel';
 import { unlockAudio } from '../../../engine/audio';
 import { GAMES } from '../../../games/registry';
@@ -24,7 +24,7 @@ export function Lobby({ sceneFailed }: { sceneFailed: boolean }) {
           <button type="button" className="ghost" onClick={exitZone}>
             Volver al mapa
           </button>
-          <SoundButton />
+          <SoundControls />
         </div>
       </header>
       <footer>

@@ -97,23 +97,46 @@ const SOUNDS: Record<SoundName, Tone[]> = {
 
 let context: AudioContext | null = null;
 let noiseBuffer: AudioBuffer | null = null;
+let master: GainNode | null = null;
 let muted = false;
+let volume = 1;
 
 /** Los navegadores solo permiten sonido tras un gesto: llamar desde un clic. */
 export function unlockAudio() {
   try {
-    context ??= new AudioContext();
+    if (!context) {
+      context = new AudioContext();
+      master = context.createGain();
+      master.connect(context.destination);
+      applyLevel();
+    }
     if (context.state === 'suspended') void context.resume().catch(() => {});
   } catch {
     context = null;
   }
 }
 
-export function setMuted(value: boolean) {
-  muted = value;
+function applyLevel() {
+  if (master) master.gain.value = muted ? 0 : volume;
 }
 
-function noiseSource(audio: AudioContext): AudioBufferSourceNode {
+export function setMuted(value: boolean) {
+  muted = value;
+  applyLevel();
+}
+
+/** Volumen general, de 0 a 1. */
+export function setVolume(value: number) {
+  volume = value;
+  applyLevel();
+}
+
+/** Para sonidos hechos a medida; `null` si ahora no se puede o no se debe sonar. */
+export function audioOutput(): { audio: AudioContext; out: AudioNode } | null {
+  return context && master && !muted && context.state === 'running' ? { audio: context, out: master } : null;
+}
+
+export function noiseSource(audio: AudioContext): AudioBufferSourceNode {
   if (!noiseBuffer) {
     noiseBuffer = audio.createBuffer(1, audio.sampleRate / 2, audio.sampleRate);
     const samples = noiseBuffer.getChannelData(0);
@@ -125,7 +148,9 @@ function noiseSource(audio: AudioContext): AudioBufferSourceNode {
 }
 
 export function playSound(name: SoundName) {
-  if (!context || muted || context.state !== 'running') return;
+  const output = audioOutput();
+  if (!output) return;
+  const { audio: context, out } = output;
   for (const tone of SOUNDS[name]) {
     const start = context.currentTime + (tone.delay ?? 0);
     const end = start + tone.duration;
@@ -150,7 +175,7 @@ export function playSound(name: SoundName) {
     pitch.exponentialRampToValueAtTime(tone.to, end);
     amp.gain.setValueAtTime(tone.gain, start);
     amp.gain.exponentialRampToValueAtTime(0.0001, end);
-    output.connect(amp).connect(context.destination);
+    output.connect(amp).connect(out);
     source.start(start);
     source.stop(end);
   }

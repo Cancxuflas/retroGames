@@ -16,7 +16,7 @@ describe('Datos guardados', () => {
   it('conserva los récords y el silencio de la primera versión', () => {
     saved.set('sala-neon', JSON.stringify({ best: { duel: 1234, swarm: 777 }, muted: true }));
     expect(loadRecords()).toEqual({ duel: 1234, swarm: 777 });
-    expect(loadSettings()).toEqual({ muted: true });
+    expect(loadSettings()).toEqual({ muted: true, volume: 1 });
   });
 
   it('un récord nuevo no borra los demás ni el silencio heredado', () => {
@@ -26,8 +26,8 @@ describe('Datos guardados', () => {
     expect(useArcade.getState().record('duel', 1000)).toBe(false);
     expect(useArcade.getState().record('swarm', 50)).toBe(true);
     expect(stored(RECORDS_KEY)).toEqual({ version: 2, best: { duel: 1234, swarm: 50 } });
-    expect(loadSettings()).toEqual({ muted: true });
-    expect(stored(SETTINGS_KEY)).toEqual({ version: 1, muted: true });
+    expect(loadSettings()).toEqual({ muted: true, volume: 1 });
+    expect(stored(SETTINGS_KEY)).toEqual({ version: 1, muted: true, volume: 1 });
   });
 
   it('descarta lo que no son puntuaciones y no se rompe con datos dañados', () => {
@@ -39,9 +39,16 @@ describe('Datos guardados', () => {
     }
   });
 
+  it('recuerda el volumen y corrige valores imposibles', () => {
+    saved.set(SETTINGS_KEY, JSON.stringify({ version: 1, muted: false, volume: 0.4 }));
+    expect(loadSettings()).toEqual({ muted: false, volume: 0.4 });
+    saved.set(SETTINGS_KEY, JSON.stringify({ version: 1, muted: false, volume: 9 }));
+    expect(loadSettings().volume).toBe(1);
+  });
+
   it('funciona sin almacenamiento', () => {
     vi.stubGlobal('localStorage', undefined);
     expect(loadRecords()).toEqual({});
-    expect(loadSettings()).toEqual({ muted: false });
+    expect(loadSettings()).toEqual({ muted: false, volume: 1 });
   });
 });
