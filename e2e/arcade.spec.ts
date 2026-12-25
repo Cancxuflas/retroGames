@@ -39,9 +39,9 @@ for (const title of GAMES) {
     const screen = page.getByLabel(`Partida de ${title}`);
     // En Rompemuros nada se mueve hasta que el jugador lo hace.
     await page.keyboard.down('ArrowRight');
+    // El marcador del pinball puede repetir el mismo rótulo un instante: se mira hasta que cambie.
     const before = await screen.screenshot();
-    await page.waitForTimeout(600);
-    expect((await screen.screenshot()).equals(before)).toBe(false);
+    await expect.poll(async () => (await screen.screenshot()).equals(before)).toBe(false);
     await page.keyboard.up('ArrowRight');
     if (info.project.name === 'movil') {
       await expect(page.locator('.touch button').first()).toBeVisible();
