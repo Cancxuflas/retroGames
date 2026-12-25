@@ -8,6 +8,7 @@ import { useStage } from '../../core/stage';
 import { useLens } from '../../core/useLens';
 import { useStaticShadows } from '../../core/useStaticShadows';
 import { useSway } from '../../core/useSway';
+import { Derek } from './derek/Derek';
 import { Furniture } from './Furniture';
 import { ROOM } from './layout';
 import { Lighting } from './Lighting';
@@ -42,6 +43,7 @@ export default function BedroomScene() {
           </Hotspot>
         );
       })}
+      <Derek />
       <RoomCamera />
       <EffectComposer multisampling={quality === 0 ? 0 : 4}>
         <Bloom mipmapBlur intensity={0.6} luminanceThreshold={0.92} luminanceSmoothing={0.2} />

@@ -8,6 +8,8 @@ interface BedroomState {
   /** Objeto señalado con el ratón o con el foco del teclado. */
   highlighted: string | null;
   notice: string | null;
+  /** Lo pone Derek mientras está en la habitación. */
+  petDerek: (() => void) | null;
 }
 
 export const useBedroom = create<BedroomState>()(() => ({
@@ -15,6 +17,7 @@ export const useBedroom = create<BedroomState>()(() => ({
   lamp: true,
   highlighted: null,
   notice: null,
+  petDerek: null,
 }));
 
 export type Lights = Pick<BedroomState, 'ceiling' | 'lamp'>;

@@ -108,26 +108,27 @@ const desk = (m: Model) => {
     m.box([0.04, 0.04, 0.62], [x + a, 0.08, z], '#3a3d4d', undefined, 0.01);
   }
   // Taza, cuaderno y bote de lápices.
-  m.cylinder(0.04, 0.09, [x - 0.62, 0.76, z + 0.16], '#cf8060', 0.043);
+  m.cylinder(0.04, 0.09, [x + 0.74, 0.76, z + 0.16], '#cf8060', 0.043);
   m.box([0.22, 0.018, 0.29], [x - 0.76, 0.76, z - 0.14], '#4b6fa8', [0, 0.2, 0], 0.005);
   m.cylinder(0.042, 0.11, [x + 0.78, 0.76, z - 0.2], '#5f8f88');
   const pencils: [string, number][] = [['#e3a857', 0.12], ['#cf8060', -0.14], ['#f2e8d8', 0.02]];
   pencils.forEach(([color, lean], i) =>
     m.cylinder(0.007, 0.17, [x + 0.765 + i * 0.015, 0.79, z - 0.2], color, 0.007, 8, [lean, 0, -lean]),
   );
-  // Silla de escritorio, algo girada hacia la habitación.
+  // Silla de escritorio, girada hacia la habitación: Derek se tumba en ella.
   const cx = COMPUTER[0] - 0.12;
   const cz = BACK + 1.28;
+  const turn = -1.9;
   for (let i = 0; i < 5; i++) {
     const angle = (i / 5) * Math.PI * 2 + 0.3;
     m.box([0.045, 0.035, 0.3], [cx + Math.sin(angle) * 0.15, 0.05, cz + Math.cos(angle) * 0.15], '#3a3d4d', [0, angle, 0], 0.012);
     m.ball(0.03, [cx + Math.sin(angle) * 0.29, 0.03, cz + Math.cos(angle) * 0.29], '#23252f');
   }
   m.cylinder(0.026, 0.36, [cx, 0.07, cz], '#8b8fa3');
-  m.box([0.5, 0.09, 0.48], [cx, 0.42, cz], '#d9984f', [0, -0.45, 0], 0.04);
-  const back = [cx - Math.sin(0.45) * 0.24, cz + Math.cos(0.45) * 0.24] as const;
-  m.box([0.05, 0.3, 0.03], [back[0], 0.45, back[1]], '#3a3d4d', [0, -0.45, 0], 0.01);
-  m.box([0.46, 0.46, 0.07], [back[0], 0.62, back[1]], '#d9984f', [0, -0.45, 0], 0.035);
+  m.box([0.5, 0.09, 0.48], [cx, 0.42, cz], '#d9984f', [0, turn, 0], 0.04);
+  const back = [cx + Math.sin(turn) * 0.24, cz + Math.cos(turn) * 0.24] as const;
+  m.box([0.05, 0.3, 0.03], [back[0], 0.45, back[1]], '#3a3d4d', [0, turn, 0], 0.01);
+  m.box([0.46, 0.46, 0.07], [back[0], 0.62, back[1]], '#d9984f', [0, turn, 0], 0.035);
 };
 
 const decor = (m: Model) => {

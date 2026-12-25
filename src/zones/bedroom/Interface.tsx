@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { SoundButton } from '../../core/SoundButton';
+import { SoundControls } from '../../core/SoundControls';
 import { useStage } from '../../core/stage';
 import { exitZone } from '../../core/travel';
 import { useBottomBar } from '../../core/useBottomBar';
@@ -12,7 +12,7 @@ const highlight = (highlighted: string | null) => useBedroom.setState({ highligh
 const clearNotice = () => useBedroom.setState({ notice: null });
 
 export default function BedroomInterface() {
-  const { highlighted, notice, ceiling, lamp } = useBedroom();
+  const { highlighted, notice, ceiling, lamp, petDerek } = useBedroom();
   const failed = useStage((state) => state.status === 'failed');
   const bar = useBottomBar<HTMLElement>();
   useNotice(notice, clearNotice);
@@ -38,11 +38,11 @@ export default function BedroomInterface() {
           <button type="button" className="ghost" onClick={exitZone}>
             Volver al mapa
           </button>
-          <SoundButton />
+          <SoundControls />
         </div>
       </header>
       <nav ref={bar} className="objects" aria-label="Objetos">
-        {OBJECTS.map(({ id, title, isOn, use }) => (
+        {[...OBJECTS, ...(petDerek ? [{ id: 'derek', title: 'Acariciar a Derek', isOn: undefined, use: petDerek }] : [])].map(({ id, title, isOn, use }) => (
           <button
             key={id}
             type="button"

@@ -43,7 +43,7 @@ export const ZONES: readonly Zone[] = [
     id: 'habitacion',
     status: 'open',
     title: 'Mi habitación',
-    description: 'Mi cuarto, con luces que puedes encender y apagar.',
+    description: 'Mi cuarto, donde vive mi gato Derek.',
     loading: 'Abriendo la puerta…',
     Scene: lazy(bedroom.Scene),
     Interface: lazy(bedroom.Interface),

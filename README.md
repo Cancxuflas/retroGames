@@ -43,6 +43,7 @@ src/
     map/    mapa del centro comercial, desde el que se entra a todo
     arcade/ Sala Neón: sala 3D (room/), menú y partidas (ui/)
     bedroom/ mi habitación: muebles, luces y objetos interactivos
+      derek/ mi gato: comportamiento, recorridos, posturas, modelo y voz
     upcoming/ edificios de las zonas que aún no abren
 tests/      pruebas de la lógica, en Node
 e2e/        pruebas en un navegador real
@@ -53,6 +54,8 @@ Algunas decisiones:
 - **Zonas independientes.** Cada zona se descarga al entrar y libera su memoria gráfica al salir. Solo hay un Canvas 3D.
 - **Un edificio, un dibujo.** Cada edificio del mapa une sus piezas en una sola geometría con el color en los vértices. El mapa entero son unas 40 llamadas de dibujo.
 - **Luces que no se desmontan.** Al apagar una lámpara solo baja su intensidad: quitarla obligaría a recompilar los materiales y daría un tirón.
+- **Un gato que decide solo.** El comportamiento de Derek es una máquina de estados sin nada de 3D: recibe tiempo, caricias y luces, y se le lee el estado. Las pruebas simulan una hora de su vida y comprueban que no atraviesa ningún mueble.
+- **Esculpido por código.** El cuerpo de Derek se genera con funciones de distancia y se anima con un esqueleto. Las posturas solo dicen dónde van cadera, cabeza y patas; codos y rodillas se calculan.
 - **Direcciones con almohadilla.** `#/sala-neon/pinball` se puede compartir y recargar en GitHub Pages sin configurar nada.
 - **La lógica no conoce React ni el DOM.** Cada juego cumple la interfaz `Game` (`update`, `draw`, `autopilot`), y por eso se puede probar en Node y pintar igual en la partida y en la máquina 3D.
 - **Paso fijo de 1/60 s.** El juego va a la misma velocidad en monitores de 60 y de 144 Hz.
