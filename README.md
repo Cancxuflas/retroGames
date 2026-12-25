@@ -1,8 +1,19 @@
-# Sala Neón
+# Un centro comercial en 3D, en el navegador
 
-Una sala recreativa retro en 3D que funciona en el navegador. Cada máquina es un juego: haz clic en una, la cámara se acerca y empiezas a jugar.
+Un sitio que se explora: una **sala recreativa** con siete juegos propios y **mi habitación**, con un ordenador que funciona, mis proyectos y mi gato Derek.
 
-Las pantallas de la sala no son vídeos. Cada máquina ejecuta su propio juego con un piloto automático, con la misma lógica que usa la partida real.
+![Mapa del centro comercial, con sus cinco edificios](docs/mapa.jpg)
+
+**[Entrar](https://cancxuflas.github.io/retroGames/)** · [Ver mis proyectos](https://cancxuflas.github.io/retroGames/#/habitacion/ordenador/proyectos)
+
+| | |
+| --- | --- |
+| ![Sala recreativa con las máquinas encendidas](docs/sala.jpg) | ![Partida de Pinball Nova](docs/pinball.jpg) |
+| **Sala Neón.** Las pantallas no son vídeos: cada máquina juega sola con la misma lógica que la partida real. | **Pinball Nova.** Una mesa en 3D con física y reglamento propios. |
+| ![Combate de Duelo Neón](docs/duelo.jpg) | ![Habitación de noche con Derek en la alfombra](docs/habitacion.jpg) |
+| **Duelo Neón.** Luchadores animados con un esqueleto, sin sprites. | **Mi habitación.** Luces que se encienden y un gato que decide solo qué hacer. |
+| ![Programa de proyectos en el ordenador](docs/proyectos.jpg) | |
+| **El ordenador.** Ventanas, notas, récords y proyectos con datos de GitHub. | |
 
 ## Juegos
 
@@ -26,7 +37,33 @@ Se juega con teclado (flechas o WASD, espacio, J, K, L, P y Esc) o con botones t
 - **Web Audio** para los efectos, sintetizados por código
 - **Zustand** para el estado, **Vite** para compilar y **Vitest** para las pruebas
 
-Modelos, texturas y sonidos se generan por código. No hay imágenes ni archivos de audio.
+Modelos, texturas y sonidos se generan por código. La web no carga imágenes ni archivos de audio; las capturas de `docs/` son solo para esta página.
+
+## Arquitectura
+
+```mermaid
+flowchart TD
+  URL["Dirección<br/>#/zona/sitio"] --> NAV["core/navigation"]
+  NAV --> APP["App"]
+  REG["zones/registry"] --> APP
+  APP -->|"escena 3D"| STAGE["core/StageCanvas<br/>único Canvas"]
+  APP -->|"HTML accesible"| UI["Interface de la zona"]
+  STAGE --> SCENE["Scene de la zona<br/>se descarga al entrar"]
+  SCENE <--> STORE["Estado de la zona<br/>Zustand"]
+  UI <--> STORE
+  subgraph logic["Lógica sin React ni navegador, probada en Node"]
+    GAMES["games/<br/>siete juegos"]
+    CAT["derek/<br/>comportamiento"]
+    WIN["computer/<br/>ventanas"]
+  end
+  SCENE --> GAMES
+  UI --> GAMES
+  SCENE --> CAT
+  UI --> WIN
+  GH["GitHub Actions<br/>a diario"] --> JSON["data/github.json"] --> UI
+```
+
+La dirección decide qué se ve. Cada zona aporta una escena 3D y una interfaz HTML que comparten estado y no saben nada de las demás zonas.
 
 ## Cómo está organizado
 
@@ -70,6 +107,28 @@ Algunas decisiones:
 - **Reglas separadas de la física.** El reglamento del pinball solo recibe lo que la bola ha tocado, y se prueba sin simular nada.
 - **Bola cromada barata.** Un shader calcula qué punto de la mesa refleja cada píxel, en lugar de volver a dibujar la escena para cada bola.
 - **Calidad adaptable.** Si el equipo va justo, la sala quita los reflejos y baja la resolución. Durante la partida la escena 3D se detiene, salvo en el pinball, que se juega sobre el propio mueble.
+
+### Rendimiento
+
+La sala recreativa era la zona más pesada. Medida en Chrome en mi equipo, con el procesador frenado a la cuarta parte:
+
+| | Antes | Después |
+| --- | --- | --- |
+| Llamadas de dibujo por fotograma | 475 | 181 |
+| Texturas subidas por fotograma | 3,8 | 1,1 |
+| Fotogramas por segundo | 28 | 93 |
+
+- Las piezas quietas de cada máquina se unen en una sola geometría, con el color en los vértices.
+- Las máquinas repintan su pantalla 14 veces por segundo; la que señalas, 30.
+- El suelo no refleja el interior del pinball, que el mueble tapa.
+- Los materiales de cada zona se compilan a la vez y en segundo plano, detrás del telón. El primer fotograma ya no los compila de uno en uno con la página parada.
+
+### Accesibilidad
+
+- Todo lo que se puede hacer en la escena 3D está también en botones HTML, con teclado y lector de pantalla.
+- Sin WebGL se puede jugar y ver los proyectos; lo que se pierde es la escena.
+- Con `prefers-reduced-motion` no hay viajes de cámara y Derek no se pasea.
+- En pantallas táctiles hay mandos propios, en vertical y en apaisado.
 
 ### Añadir un juego
 
