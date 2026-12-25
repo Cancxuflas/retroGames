@@ -34,7 +34,11 @@ for (const title of GAMES) {
   test(`${title}: se entra, se juega, se pausa y se vuelve @movil`, async ({ page }, info) => {
     await openRoom(page);
     await machine(page, title).click();
-    await page.getByRole('button', { name: 'Jugar', exact: true }).click();
+    const start = page.getByRole('button', { name: 'Jugar', exact: true });
+    await expect(start).toBeVisible();
+    // El cartel cabe entero, también en la pantalla de un móvil.
+    expect(await page.locator('.overlay').evaluate((box) => box.scrollHeight - box.clientHeight)).toBe(0);
+    await start.click();
     await expect(page.locator('.overlay')).toBeHidden();
     const screen = page.getByLabel(`Partida de ${title}`);
     // En Rompemuros nada se mueve hasta que el jugador lo hace.

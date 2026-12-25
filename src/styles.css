@@ -349,6 +349,10 @@ canvas:focus {
   .touch button:active {
     background: var(--color);
   }
+  /* Los mandos ya llevan su nombre: aquí no hay teclas que explicar. */
+  .keys {
+    display: none;
+  }
   .pad {
     display: flex;
     gap: 12px;
@@ -439,7 +443,7 @@ canvas:focus {
   }
   .pad.cross {
     grid-template-rows: repeat(3, 48px);
-    grid-template-columns: repeat(3, 54px);
+    grid-template-columns: repeat(3, 50px);
   }
   .buttons {
     max-width: 144px;
@@ -458,6 +462,23 @@ canvas:focus {
   .lobby footer {
     padding: 20px 12px 10px;
     gap: 6px;
+  }
+  /* Todas las máquinas en una fila: así se sigue viendo la sala. */
+  .lobby nav {
+    grid-template-columns: repeat(7, auto);
+    gap: 6px;
+  }
+  .machine {
+    min-height: 48px;
+    padding: 4px;
+    align-content: center;
+    text-align: center;
+  }
+  .machine strong {
+    font-size: clamp(12px, 1.9vw, 14px);
+  }
+  .machine span {
+    display: none;
   }
 }
 /* Pinball: se juega sobre el mueble de la sala, que queda a la vista detrás */
@@ -578,6 +599,7 @@ canvas:focus {
     width: calc(100% - 20px);
   }
   .touch.split {
+    width: auto;
     max-width: none;
     align-items: flex-end;
   }
@@ -784,12 +806,16 @@ canvas:focus {
     display: none;
   }
   .hud nav {
+    display: flex;
     flex-wrap: nowrap;
     padding: 6px 12px 10px;
   }
   .place {
     min-height: 48px;
     padding: 6px 10px;
+  }
+  .place strong {
+    font-size: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
