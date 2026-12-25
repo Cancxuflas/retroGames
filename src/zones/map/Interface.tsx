@@ -2,9 +2,11 @@ import { type CSSProperties, useEffect } from 'react';
 import { SITE } from '../../config/site';
 import { SoundControls } from '../../core/SoundControls';
 import { useStage } from '../../core/stage';
+import { enterZone } from '../../core/travel';
 import { useBottomBar } from '../../core/useBottomBar';
 import { useNotice } from '../../core/useNotice';
 import { unlockAudio } from '../../engine/audio';
+import { PROJECTS_PATH } from '../bedroom/route';
 import { ZONES } from '../registry';
 import { highlight, selectZone, useMap } from './store';
 
@@ -29,7 +31,12 @@ export default function MapInterface() {
                 : 'Elige adónde quieres ir')}
           </p>
         </div>
-        <SoundControls />
+        <div className="tools">
+          <button type="button" className="ghost" onClick={() => enterZone(...PROJECTS_PATH)}>
+            Ver mis proyectos
+          </button>
+          <SoundControls />
+        </div>
       </header>
       <nav ref={list} aria-label="Zonas">
         {ZONES.map((zone) => (

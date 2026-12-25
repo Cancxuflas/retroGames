@@ -77,6 +77,11 @@ export default function Desktop({ program }: { program: string }) {
     if (booted && !active) surface.current!.focus({ preventScroll: true });
   }, [booted, active]);
 
+  // Quien llega con un enlace a un programa quiere verlo ya, no ver arrancar.
+  useLayoutEffect(() => {
+    if (program) useDesktop.setState({ booted: true });
+  }, [program]);
+
   if (!booted) return <Boot />;
   return (
     <main className="desktop" aria-label="Escritorio">

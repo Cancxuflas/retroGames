@@ -56,6 +56,7 @@ Algunas decisiones:
 - **Un edificio, un dibujo.** Cada edificio del mapa une sus piezas en una sola geometría con el color en los vértices. El mapa entero son unas 40 llamadas de dibujo.
 - **Luces que no se desmontan.** Al apagar una lámpara solo baja su intensidad: quitarla obligaría a recompilar los materiales y daría un tirón.
 - **Un ordenador de HTML.** El escritorio no es una textura: es React colocado justo sobre el cristal del monitor 3D, así que se usa con teclado y lector de pantalla, y funciona aunque falle el 3D. Mover, estirar o apilar ventanas son funciones puras sobre un estado, probadas en Node.
+- **Proyectos con datos reales y sin claves a la vista.** Cada publicación, y una tarea diaria, piden a GitHub los datos públicos y los guardan en un JSON junto a la web. La clave es la temporal de GitHub Actions y no sale de ahí. Si GitHub falla se publica con los últimos datos buenos; si envejecen, la web lo dice y deja actualizarlos desde el navegador.
 - **Un gato que decide solo.** El comportamiento de Derek es una máquina de estados sin nada de 3D: recibe tiempo, caricias y luces, y se le lee el estado. Las pruebas simulan una hora de su vida y comprueban que no atraviesa ningún mueble.
 - **Esculpido por código.** El cuerpo de Derek se genera con funciones de distancia y se anima con un esqueleto. Las posturas solo dicen dónde van cadera, cabeza y patas; codos y rodillas se calculan.
 - **Direcciones con almohadilla.** `#/sala-neon/pinball` se puede compartir y recargar en GitHub Pages sin configurar nada.
@@ -95,6 +96,10 @@ Las texturas y geometrías creadas fuera de JSX se piden con `useDisposable`, qu
 1. Crea su componente en `src/zones/bedroom/computer/programs/`.
 2. Regístralo en `src/zones/bedroom/computer/registry.ts` con su icono y su tamaño. Se descarga al abrirlo y tiene dirección propia: `#/habitacion/ordenador/notas`.
 
+### Enseñar un proyecto
+
+Añádelo a `src/config/projects.ts` con el nombre de su repositorio. Los textos se escriben ahí; las fechas, los lenguajes y los enlaces salen de GitHub. Un repositorio que no esté en la lista no aparece. A partir de cuatro proyectos salen el buscador y el filtro por lenguaje.
+
 ## Desarrollo
 
 ```bash
@@ -102,5 +107,6 @@ npm install
 npm run dev      # servidor local
 npm test         # pruebas de la lógica
 npm run build    # versión de producción en dist/
+npm run github   # trae los datos de los proyectos desde GitHub
 npm run test:e2e # pruebas en Chrome sobre dist/; compila antes
 ```

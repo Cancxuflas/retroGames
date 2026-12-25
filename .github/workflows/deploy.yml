@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # A diario, para que los datos de GitHub no envejezcan.
+  schedule:
+    - cron: '23 5 * * *'
 
 permissions:
   contents: read
@@ -12,7 +15,14 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      private: ${{ steps.repository.outputs.private }}
     steps:
+      # Las ejecuciones diarias no traen los datos del repositorio: se preguntan.
+      - id: repository
+        run: echo "private=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
@@ -20,6 +30,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run github
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: npm run build
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
@@ -28,7 +41,7 @@ jobs:
 
   deploy:
     # GitHub Pages gratuito solo funciona con el repositorio público.
-    if: github.ref == 'refs/heads/main' && !github.event.repository.private
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.private == 'false'
     needs: build
     runs-on: ubuntu-latest
     permissions:

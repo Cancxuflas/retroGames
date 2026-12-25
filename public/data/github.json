@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-25T20:45:15.463Z",
+  "profile": {
+    "login": "Cancxuflas",
+    "name": null,
+    "url": "https://github.com/Cancxuflas"
+  },
+  "repos": [
+    {
+      "name": "devown",
+      "description": null,
+      "url": "https://github.com/Cancxuflas/devown",
+      "homepage": null,
+      "createdAt": "2026-12-24T12:16:18Z",
+      "pushedAt": "2026-12-24T18:20:35Z",
+      "archived": false,
+      "languages": {
+        "Java": 430455,
+        "TypeScript": 176577,
+        "HTML": 14358,
+        "SCSS": 11865
+      }
+    }
+  ]
+}

@@ -15,6 +15,14 @@ export interface Program {
 /** Para añadir un programa: crea su componente y regístralo aquí. Se descarga al abrirlo. */
 export const PROGRAMS: readonly Program[] = [
   {
+    id: 'proyectos',
+    title: 'Proyectos',
+    icon: 'M3 6h6l2 2.5h10V19H3zM10 11.5 7.8 14l2.2 2.5M14 11.5l2.2 2.5-2.2 2.5',
+    color: '#a8492f',
+    size: { width: 780, height: 500 },
+    Component: lazy(() => import('./programs/Projects')),
+  },
+  {
     id: 'notas',
     title: 'Notas',
     icon: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5',
