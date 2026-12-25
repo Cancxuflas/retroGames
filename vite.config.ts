@@ -7,7 +7,7 @@ import { SITE } from './src/config/site.ts';
 const siteMetadata = {
   name: 'site-metadata',
   transformIndexHtml: (html: string) =>
-    html.replaceAll('%SITE_NAME%', SITE.name).replaceAll('%SITE_DESCRIPTION%', SITE.description),
+    html.replaceAll('%SITE_NAME%', SITE.name).replaceAll('%SITE_DESCRIPTION%', SITE.description).replaceAll('%SITE_URL%', SITE.url),
 };
 
 // `vite build --mode single` genera un único HTML autocontenido para compartir la demo.
