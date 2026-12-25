@@ -8,26 +8,16 @@ async function openBedroom(page: Page) {
   await expect(page.locator('.veil.on')).toHaveCount(0);
 }
 
-test('Derek ronronea, y si se insiste maúlla y se marcha @movil', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await openBedroom(page);
-  const status = page.getByRole('status');
-  await pet(page).click();
-  await expect(status).toHaveText('Derek ronronea.');
-  await expect(async () => {
-    await pet(page).click();
-    await expect(status).toHaveText('Derek maúlla y se marcha.', { timeout: 100 });
-  }).toPass({ timeout: 10_000 });
-});
-
-test('con movimiento reducido protesta, pero no se mueve', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await openBedroom(page);
-  await expect(async () => {
-    await pet(page).click();
-    await expect(page.getByRole('status')).toContainText('ya ha tenido bastante', { timeout: 100 });
-  }).toPass({ timeout: 10_000 });
-});
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`Derek ronronea por mucho que se le acaricie (${reducedMotion}) @movil`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    await openBedroom(page);
+    for (let i = 0; i < 10; i++) {
+      await pet(page).click();
+      await expect(page.getByRole('status')).toHaveText('Derek ronronea.');
+    }
+  });
+}
 
 test('en la escena enseña su nombre y se deja acariciar', async ({ page }) => {
   await openBedroom(page);

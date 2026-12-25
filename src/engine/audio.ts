@@ -136,7 +136,7 @@ export function audioOutput(): { audio: AudioContext; out: AudioNode } | null {
   return context && master && !muted && context.state === 'running' ? { audio: context, out: master } : null;
 }
 
-export function noiseSource(audio: BaseAudioContext): AudioBufferSourceNode {
+export function noiseSource(audio: AudioContext): AudioBufferSourceNode {
   if (!noiseBuffer) {
     noiseBuffer = audio.createBuffer(1, audio.sampleRate / 2, audio.sampleRate);
     const samples = noiseBuffer.getChannelData(0);

@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { STEP } from '../src/engine/types';
-import { Brain, type CatSound } from '../src/zones/bedroom/derek/brain';
+import { Brain } from '../src/zones/bedroom/derek/brain';
 import { FURNITURE, isClear, leap, PLACES, route } from '../src/zones/bedroom/derek/places';
 import { type Activity, approach, poseAt, solve, STAND } from '../src/zones/bedroom/derek/pose';
 import { length, sub, type V } from '../src/zones/bedroom/derek/vec';
@@ -8,9 +8,9 @@ import { COMPUTER } from '../src/zones/bedroom/layout';
 import { seeded } from './helpers';
 
 function wake(seed = 1, calm = false) {
-  const sounds: CatSound[] = [];
-  const brain = new Brain({ random: seeded(seed), play: (sound) => sounds.push(sound) }, calm);
-  return { brain, sounds };
+  const purr = vi.fn();
+  const brain = new Brain({ random: seeded(seed), purr }, calm);
+  return { brain, purr };
 }
 const wait = (brain: Brain, seconds: number, each: () => void = () => {}) => {
   for (let t = 0; t < seconds; t += STEP) {
@@ -91,33 +91,29 @@ describe('Comportamiento de Derek', () => {
   });
 
   it('al acariciarlo ronronea y entrecierra los ojos', () => {
-    const { brain, sounds } = wake();
-    expect(brain.pet()).toBe('purrs');
-    expect(sounds).toContain('purr');
+    const { brain, purr } = wake();
+    expect(brain.pet()).toBe(true);
+    expect(purr).toHaveBeenCalledOnce();
     expect(brain.eyes).toBeLessThan(0.5);
     wait(brain, 4);
     expect(brain.eyes).toBeGreaterThan(0.5);
   });
 
-  it('si se insiste demasiado maúlla y se marcha', () => {
-    for (let seed = 1; seed <= 8; seed++) {
-      const { brain, sounds } = wake(seed);
-      const home = brain.place;
-      let pets = 1;
-      while (brain.pet() === 'purrs') pets++;
-      expect(pets).toBeGreaterThanOrEqual(3);
-      expect(pets).toBeLessThanOrEqual(6);
-      expect(sounds.at(-1)).toBe('meow');
+  it('por mucho que se insista, sigue ronroneando y no se marcha', () => {
+    const { brain, purr } = wake();
+    const home: V = [...brain.position];
+    for (let i = 0; i < 40; i++) {
+      expect(brain.pet()).toBe(true);
       wait(brain, 1);
-      expect(brain.activity).toBe('walk');
-      expect(brain.place).not.toBe(home);
     }
+    expect(purr).toHaveBeenCalledTimes(40);
+    expect(brain.position).toEqual(home);
   });
 
   it('una caricia de paso lo detiene, y luego sigue su camino', () => {
     const { brain } = wake(2);
     waitFor(brain, () => brain.activity === 'walk');
-    if (brain.pet() !== 'purrs') throw new Error('debería dejarse');
+    expect(brain.pet()).toBe(true);
     const stopped: V = [...brain.position];
     wait(brain, 1);
     expect(brain.position).toEqual(stopped);
@@ -139,8 +135,7 @@ describe('Comportamiento de Derek', () => {
     const { brain } = wake(4, true);
     const home: V = [...brain.position];
     wait(brain, 600, () => expect(['sit', 'loaf']).toContain(brain.activity));
-    const answers = new Set(Array.from({ length: 10 }, () => brain.pet()));
-    expect([...answers].sort()).toEqual(['purrs', 'tires']);
+    expect(brain.pet()).toBe(true);
     wait(brain, 30);
     expect(brain.position).toEqual(home);
   });

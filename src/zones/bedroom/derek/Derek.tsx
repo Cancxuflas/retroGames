@@ -9,18 +9,11 @@ import { useBedroom } from '../store';
 import { Brain, turnTo } from './brain';
 import { CatModel } from './CatModel';
 import { type Activity, approach, poseAt } from './pose';
-import { speak } from './voice';
+import { purr } from './voice';
 
 const SIZE = 1.45;
 /** Cuánto atiende al cursor según lo que hace. */
 const CURIOSITY: Partial<Record<Activity, number>> = { sit: 1, stand: 1, loaf: 0.9, walk: 0.35 };
-const MEOW_SECONDS = 0.85;
-const NOTICES = {
-  purrs: 'Derek ronronea.',
-  tires: 'Derek maúlla: ya ha tenido bastante.',
-  leaves: 'Derek maúlla y se marcha.',
-  busy: null,
-};
 
 const target = new Vector3();
 const { clamp, damp } = MathUtils;
@@ -34,21 +27,7 @@ export function Derek({ quiet }: { quiet: boolean }) {
   const place = useRef<Group>(null);
   const body = useRef<Group>(null);
   const highlighted = useBedroom((state) => state.highlighted === 'derek');
-  const mouth = useRef(0);
-  const brain = useMemo(
-    () =>
-      new Brain(
-        {
-          random: Math.random,
-          play: (sound) => {
-            if (sound === 'meow') mouth.current = MEOW_SECONDS;
-            speak(sound);
-          },
-        },
-        reducedMotion(),
-      ),
-    [],
-  );
+  const brain = useMemo(() => new Brain({ random: Math.random, purr }, reducedMotion()), []);
   const now = useRef({
     pose: poseAt(brain.motion),
     time: 0,
@@ -62,8 +41,7 @@ export function Derek({ quiet }: { quiet: boolean }) {
 
   useEffect(() => {
     const petDerek = () => {
-      const notice = NOTICES[brain.pet()];
-      if (notice) useBedroom.setState({ notice });
+      if (brain.pet()) useBedroom.setState({ notice: 'Derek ronronea.' });
     };
     useBedroom.setState({ petDerek });
     const stop = useBedroom.subscribe((lights, before) => {
@@ -118,12 +96,10 @@ export function Derek({ quiet }: { quiet: boolean }) {
     s.blink -= dt;
     if (s.blink < -0.16) s.blink = 2.5 + Math.random() * 5;
     const lids = s.blink < 0 ? Math.abs(s.blink + 0.08) / 0.08 : 1;
-    mouth.current = Math.max(0, mouth.current - dt);
     model.update(shown, {
       eyes: s.eyes * lids,
       pupils: 0.95 - s.light * 0.8,
       light: s.light,
-      mouth: Math.sin((mouth.current / MEOW_SECONDS) * Math.PI),
       ears: activity === 'jump' || activity === 'crouch' ? 0.6 : isPetted ? 0.35 : 0,
     });
 

@@ -4,7 +4,6 @@ import {
   type BufferGeometry,
   CatmullRomCurve3,
   Color,
-  ConeGeometry,
   DoubleSide,
   Group,
   Matrix4,
@@ -276,7 +275,6 @@ export interface CatLook {
   pupils: number;
   /** Cuánta luz hay, de 0 a 1. */
   light: number;
-  mouth: number;
   /** Giro de las orejas hacia atrás. */
   ears: number;
 }
@@ -290,7 +288,6 @@ export class CatModel {
   private readonly bones: Bone[];
   private readonly head = new Group();
   private readonly ears: Group[] = [];
-  private readonly mouth = new Group();
   private readonly eyes: ShaderMaterial[] = [];
   private readonly rim = { value: 1 };
 
@@ -343,20 +340,6 @@ export class CatModel {
     nose.position.set(0, -0.0105, 0.0665);
     this.head.add(nose, new Mesh(this.own(whiskers()), this.own(new MeshBasicMaterial({ color: '#5a5552' }))));
 
-    // Boca: solo se ve al maullar. Con sus colmillos.
-    const gum = new Mesh(this.own(new SphereGeometry(0.0125, 16, 12)), this.own(new MeshStandardMaterial({ color: '#c4606a', roughness: 0.5 })));
-    gum.scale.set(1, 1, 0.55);
-    const tooth = this.own(new ConeGeometry(0.0016, 0.007, 8).rotateX(Math.PI));
-    const ivory = this.own(new MeshStandardMaterial({ color: '#fff6e0', roughness: 0.4 }));
-    this.mouth.add(gum);
-    for (const x of [-1, 1]) {
-      const fang = new Mesh(tooth, ivory);
-      fang.position.set(x * 0.0065, 0.006, 0.0068);
-      this.mouth.add(fang);
-    }
-    this.mouth.position.set(0, -0.034, 0.0545);
-    this.head.add(this.mouth);
-
     // El puntero usa un volumen aparte: probar cada triángulo sería trabajo perdido.
     this.group.traverse((part) => (part.raycast = () => {}));
   }
@@ -383,8 +366,6 @@ export class CatModel {
       uniforms.glow!.value = 0.62 + look.light * 0.45;
     }
     this.rim.value = 0.75 - look.light * 0.35;
-    this.mouth.visible = look.mouth > 0.02;
-    this.mouth.scale.set(0.75 + look.mouth * 0.25, Math.max(0.05, look.mouth), 1);
   }
 
   dispose() {

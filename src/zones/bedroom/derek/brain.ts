@@ -2,11 +2,9 @@ import { floorHeight, leap, type Place, PLACES, route } from './places';
 import type { Activity, Motion } from './pose';
 import type { V } from './vec';
 
-export type CatSound = 'meow' | 'purr';
-
 interface World {
   random: () => number;
-  play: (sound: CatSound) => void;
+  purr: () => void;
 }
 
 type Step =
@@ -53,8 +51,6 @@ export class Brain {
   private steps: Step[] = [];
   private origin: V | null = null;
   private restsLeft = 2;
-  private patience: number;
-  private sincePet = 0;
 
   constructor(
     private readonly world: World,
@@ -63,7 +59,6 @@ export class Brain {
   ) {
     this.position = [...this.place.at];
     this.yaw = this.place.yaw;
-    this.patience = this.newPatience();
     this.steps = [{ kind: 'stay', activity: 'sit', seconds: 9 }];
   }
 
@@ -90,8 +85,6 @@ export class Brain {
   update(dt: number) {
     this.clock += dt;
     this.alert = Math.max(0, this.alert - dt);
-    this.sincePet += dt;
-    if (this.sincePet > 25) this.patience = Math.max(this.patience, 3);
     if (this.petted > 0) {
       this.petted = Math.max(0, this.petted - dt);
       if (!this.isLeaping) return;
@@ -104,36 +97,20 @@ export class Brain {
     }
   }
 
-  /** Devuelve cómo se lo toma: si se cansa protesta y, si puede moverse, se marcha. */
-  pet(): 'purrs' | 'tires' | 'leaves' | 'busy' {
-    // En pleno salto no se le puede tocar.
-    if (this.isLeaping || this.activity === 'crouch') return 'busy';
-    this.sincePet = 0;
-    this.patience--;
-    if (this.patience <= 0) {
-      this.patience = this.newPatience();
-      this.petted = 0;
-      this.world.play('meow');
-      if (this.calm) return 'tires';
-      if (this.activity !== 'walk') this.leave(false);
-      return 'leaves';
-    }
+  /** Siempre ronronea; devuelve `false` si ahora no se le puede tocar, en pleno salto. */
+  pet(): boolean {
+    if (this.isLeaping || this.activity === 'crouch') return false;
     this.petted = PURR_SECONDS;
-    this.world.play('purr');
-    if (this.world.random() < 0.2) this.world.play('meow');
+    this.world.purr();
     if (this.activity === 'walk') this.set('stand');
     if (this.activity === 'sleep') this.settle('loaf', 12);
-    return 'purrs';
+    return true;
   }
 
   /** Han encendido una luz: si dormía, se despierta y mira a ver qué pasa. */
   dazzle() {
     this.alert = 3;
     if (this.activity === 'sleep') this.settle('loaf', 10);
-  }
-
-  private newPatience() {
-    return 3 + Math.floor(this.world.random() * 4);
   }
 
   private set(activity: Activity) {
@@ -149,7 +126,7 @@ export class Brain {
   }
 
   private plan() {
-    if (!this.calm && this.restsLeft-- <= 0) return this.leave(true);
+    if (!this.calm && this.restsLeft-- <= 0) return this.leave();
     const options = Object.entries(this.place.rests).filter(
       // Repetir lo que acaba de hacer no se notaría.
       ([rest]) => rest !== this.activity && !(this.calm && rest === 'groom'),
@@ -165,11 +142,12 @@ export class Brain {
     });
   }
 
-  private leave(stretching: boolean) {
+  /** Se estira y se va a otro sitio. */
+  private leave() {
     const from = this.place;
     const others = PLACES.filter((place) => place !== from);
     const to = others[Math.floor(this.world.random() * others.length)]!;
-    this.steps = stretching ? [{ kind: 'stay', activity: 'stretch', seconds: 2.4 }] : [];
+    this.steps = [{ kind: 'stay', activity: 'stretch', seconds: 2.4 }];
     const isRaised = (place: Place) => place.at[1] > 0.1;
     const jump = (a: V, b: V) => {
       const yaw = Math.atan2(b[0] - a[0], b[2] - a[2]);
