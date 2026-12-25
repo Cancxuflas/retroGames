@@ -1,0 +1,70 @@
+import {
+  BufferAttribute,
+  type BufferGeometry,
+  Color,
+  ConeGeometry,
+  CylinderGeometry,
+  Euler,
+  Matrix4,
+  Quaternion,
+  SphereGeometry,
+  Vector3,
+} from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+export type Vec3 = readonly [number, number, number];
+
+/**
+ * Junta muchas piezas sencillas en una sola geometría con el color en los vértices:
+ * un edificio entero se dibuja de una vez. En todas, `at` es el centro de la base.
+ */
+export class Model {
+  private readonly parts: BufferGeometry[] = [];
+
+  add(geometry: BufferGeometry, color: string, at: Vec3, turn: Vec3 = [0, 0, 0]): this {
+    const part = geometry.index ? geometry.toNonIndexed() : geometry;
+    if (part !== geometry) geometry.dispose();
+    part.deleteAttribute('uv');
+    part.clearGroups();
+    part.applyMatrix4(
+      new Matrix4().compose(
+        new Vector3(...at),
+        new Quaternion().setFromEuler(new Euler(...turn)),
+        new Vector3(1, 1, 1),
+      ),
+    );
+    const { r, g, b } = new Color(color);
+    const count = part.getAttribute('position').count;
+    const colors = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) colors.set([r, g, b], i * 3);
+    part.setAttribute('color', new BufferAttribute(colors, 3));
+    this.parts.push(part);
+    return this;
+  }
+
+  box(size: Vec3, at: Vec3, color: string, turn?: Vec3, round = 0.05): this {
+    const [w, h, d] = size;
+    const radius = Math.min(round, w / 2.01, h / 2.01, d / 2.01);
+    return this.add(new RoundedBoxGeometry(w, h, d, 2, radius).translate(0, h / 2, 0), color, at, turn);
+  }
+
+  cylinder(radius: number, height: number, at: Vec3, color: string, top = radius, sides = 28, turn?: Vec3): this {
+    return this.add(new CylinderGeometry(top, radius, height, sides).translate(0, height / 2, 0), color, at, turn);
+  }
+
+  cone(radius: number, height: number, at: Vec3, color: string, sides = 24, turn?: Vec3): this {
+    return this.add(new ConeGeometry(radius, height, sides).translate(0, height / 2, 0), color, at, turn);
+  }
+
+  /** Aquí `at` es el centro de la esfera. */
+  ball(radius: number, at: Vec3, color: string, squash = 1): this {
+    return this.add(new SphereGeometry(radius, 20, 14).scale(1, squash, 1), color, at);
+  }
+
+  build(): BufferGeometry {
+    const merged = mergeGeometries(this.parts);
+    for (const part of this.parts) part.dispose();
+    return merged;
+  }
+}

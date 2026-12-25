@@ -20,7 +20,7 @@ test.beforeEach(({ page }) => {
 test.afterEach(({ page }) => expect(errors.get(page)).toEqual([]));
 
 async function openRoom(page: Page) {
-  await page.goto('/');
+  await page.goto('/#/sala-neon');
   await expect(page.locator('canvas').first()).toBeVisible();
   await expect(page.getByText('Encendiendo las máquinas')).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Sala Neón' })).toBeVisible();

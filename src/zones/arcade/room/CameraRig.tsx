@@ -1,11 +1,14 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import { Euler, MathUtils, type PerspectiveCamera, Quaternion, Vector3 } from 'three';
+import { fitCamera } from '../../../core/fitCamera';
+import { ease, reducedMotion } from '../../../core/motion';
+import { useLens } from '../../../core/useLens';
 import { live } from '../../../engine/live';
 import { TABLE } from '../../../games/pinball/table';
 import { useArcade } from '../store';
-import { fitCamera, tableToRoom } from './fitCamera';
 import { CABINET_SCALE, CABINETS, PINBALLS } from './layout';
+import { tableToRoom } from './tableToRoom';
 
 const HOME_TARGET = new Vector3(0, 1.35, -1.6);
 const SCREEN_HEIGHT = 1.25 * CABINET_SCALE;
@@ -13,14 +16,13 @@ const APPROACH_SECONDS = 1.25;
 /** Mirada del jugador de pinball: de pie frente a la mesa, inclinado sobre ella. */
 const TABLE_VIEW = { fov: 34, rotation: new Euler(MathUtils.degToRad(-57), 0, 0) } as const;
 
-const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 /** Lleva la cámara de la entrada a la máquina elegida y de vuelta. */
 export function CameraRig() {
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
   const size = useThree((state) => state.size);
   const aspect = size.width / size.height;
+  useLens(0.05, 30);
   const progress = useRef(0);
   const sway = useRef({ x: 0, y: 0 });
   const lastGame = useRef<string | null>(null);

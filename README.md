@@ -40,7 +40,9 @@ src/
     racer/  coches: circuito, física, tráfico y dibujo
     pinball/ plano de la mesa, física, reglamento y marcador
   zones/    registro de zonas y una carpeta por zona
+    map/    mapa del centro comercial, desde el que se entra a todo
     arcade/ Sala Neón: sala 3D (room/), menú y partidas (ui/)
+    upcoming/ edificios de las zonas que aún no abren
 tests/      pruebas de la lógica, en Node
 e2e/        pruebas en un navegador real
 ```
@@ -48,6 +50,7 @@ e2e/        pruebas en un navegador real
 Algunas decisiones:
 
 - **Zonas independientes.** Cada zona se descarga al entrar y libera su memoria gráfica al salir. Solo hay un Canvas 3D.
+- **Un edificio, un dibujo.** Cada edificio del mapa une sus piezas en una sola geometría con el color en los vértices. El mapa entero son unas 40 llamadas de dibujo.
 - **Direcciones con almohadilla.** `#/sala-neon/pinball` se puede compartir y recargar en GitHub Pages sin configurar nada.
 - **La lógica no conoce React ni el DOM.** Cada juego cumple la interfaz `Game` (`update`, `draw`, `autopilot`), y por eso se puede probar en Node y pintar igual en la partida y en la máquina 3D.
 - **Paso fijo de 1/60 s.** El juego va a la misma velocidad en monitores de 60 y de 144 Hz.
@@ -68,8 +71,10 @@ Algunas decisiones:
 
 ### Añadir una zona
 
-1. Crea su carpeta en `src/zones/` con dos componentes: `Scene` (3D) e `Interface` (HTML).
-2. Regístrala en `src/zones/registry.ts`. No hay que tocar nada más.
+1. Crea su carpeta en `src/zones/` con tres componentes: `Scene` (3D), `Interface` (HTML) y `Building`, su edificio en el mapa.
+2. Regístrala en `src/zones/registry.ts` con su parcela. El mapa, la lista y la dirección salen de ahí.
+
+Con `status: 'soon'` basta el edificio: aparece como «Próximamente». Las pruebas avisan si dos edificios se pisan.
 
 Las texturas y geometrías creadas fuera de JSX se piden con `useDisposable`, que las libera al salir.
 

@@ -3,7 +3,7 @@ import { SITE } from './config/site';
 import { Boundary } from './core/Boundary';
 import { useStage } from './core/stage';
 import { useNavigation } from './core/useNavigation';
-import { homeZone, openZone } from './zones/registry';
+import { MAP, openZone } from './zones/registry';
 
 const StageCanvas = lazy(() => import('./core/StageCanvas'));
 
@@ -38,14 +38,18 @@ const BROKEN = (
 /** Muestra la zona que indica la dirección: su escena 3D y, encima, su interfaz. */
 export function App() {
   const fontsReady = useFonts();
-  const status = useStage((state) => state.status);
+  const { status, covered } = useStage();
   const zoneId = useNavigation((state) => state.path[0]);
-  const zone = openZone(zoneId) ?? homeZone();
+  const zone = openZone(zoneId) ?? MAP;
 
   useEffect(() => {
-    if (zoneId !== zone.id) useNavigation.getState().replace([zone.id]);
-    document.title = `${zone.title} · ${SITE.name}`;
+    // Una dirección desconocida o de una zona sin abrir lleva al mapa.
+    if (zoneId !== undefined && zone === MAP) useNavigation.getState().replace([]);
   }, [zoneId, zone]);
+  useEffect(() => {
+    document.title = zone === MAP ? SITE.name : `${zone.title} · ${SITE.name}`;
+    return () => useStage.setState({ from: zone.id });
+  }, [zone]);
 
   return (
     <>
@@ -56,7 +60,9 @@ export function App() {
           </Suspense>
         </Boundary>
       )}
-      {status === 'loading' && <p className="loading">{zone.loading}</p>}
+      <div className={status === 'loading' || covered ? 'veil on' : 'veil'}>
+        {status === 'loading' && <p>{zone.loading}</p>}
+      </div>
       <Boundary key={zone.id} fallback={BROKEN}>
         <Suspense fallback={null}>
           <zone.Interface />

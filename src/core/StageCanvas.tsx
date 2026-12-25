@@ -1,20 +1,28 @@
 import { PerformanceMonitor } from '@react-three/drei';
-import { Canvas } from '@react-three/fiber';
-import { Suspense, useEffect } from 'react';
-import type { OpenZone } from '../zones/types';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { Suspense, useEffect, useRef } from 'react';
+import type { ZoneModule } from '../zones/types';
 import { lowerQuality, useStage } from './stage';
 
 /** Avisa cuando la zona ya está montada y deja el escenario limpio al salir de ella. */
 function ZoneStatus() {
-  useEffect(() => {
-    useStage.setState({ status: 'ready' });
-    return () => useStage.setState({ status: 'loading', paused: false, pointing: false });
-  }, []);
+  const frames = useRef(0);
+  // El telón se abre con la escena ya dibujada, no mientras se compila.
+  useFrame(() => {
+    if (++frames.current === 3) useStage.setState({ status: 'ready' });
+  });
+  useEffect(
+    () => () => {
+      frames.current = 0;
+      useStage.setState({ status: 'loading', covered: false, paused: false, pointing: false });
+    },
+    [],
+  );
   return null;
 }
 
 /** El único Canvas de la web: monta solo la zona activa. */
-export default function StageCanvas({ zone }: { zone: OpenZone }) {
+export default function StageCanvas({ zone }: { zone: ZoneModule }) {
   const { quality, paused, pointing } = useStage();
   return (
     <Canvas
@@ -22,7 +30,6 @@ export default function StageCanvas({ zone }: { zone: OpenZone }) {
       style={{ cursor: pointing ? 'pointer' : 'default' }}
       frameloop={paused ? 'never' : 'always'}
       dpr={quality === 0 ? 1 : [1, 1.75]}
-      camera={{ position: [0, 1.75, 5.4], fov: 50, near: 0.05, far: 30 }}
       gl={{ antialias: false, powerPreference: 'high-performance' }}
     >
       <PerformanceMonitor onDecline={lowerQuality} />
