@@ -79,20 +79,6 @@ export function sideArtTexture(color: string, accent: string) {
   });
 }
 
-export function comingSoonTexture() {
-  return paint(240, 320, (ctx, w, h) => {
-    ctx.fillStyle = '#080614';
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#6a5cff';
-    ctx.textAlign = 'center';
-    ctx.font = '700 30px "Chakra Petch", sans-serif';
-    ctx.fillText('Muy pronto', w / 2, h / 2);
-    ctx.font = '600 16px "Chakra Petch", sans-serif';
-    ctx.fillStyle = '#4a3fa8';
-    ctx.fillText('Juego en camino', w / 2, h / 2 + 30);
-  });
-}
-
 export function wallTexture() {
   const texture = paint(512, 512, (ctx, w, h) => {
     ctx.fillStyle = '#4a3d78';

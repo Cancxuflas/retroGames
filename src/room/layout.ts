@@ -7,8 +7,7 @@ export const CABINET_SCALE = 1.18;
 
 export interface CabinetSpot {
   key: string;
-  /** Sin juego, la máquina aparece apagada y anuncia que llegará más adelante. */
-  game: GameId | null;
+  game: GameId;
   position: [number, number, number];
   rotation: number;
 }
@@ -20,9 +19,9 @@ export const CABINETS: readonly CabinetSpot[] = [
   { key: 'left-1', game: 'duel', position: [-SIDE, 0, 0.75], rotation: TURN },
   { key: 'left-2', game: 'muncher', position: [-SIDE, 0, -0.95], rotation: TURN },
   { key: 'left-3', game: 'serpent', position: [-SIDE, 0, -2.65], rotation: TURN },
-  { key: 'right-1', game: 'breaker', position: [SIDE, 0, 0.75], rotation: -TURN },
-  { key: 'right-2', game: 'swarm', position: [SIDE, 0, -0.95], rotation: -TURN },
-  { key: 'right-3', game: null, position: [SIDE, 0, -2.65], rotation: -TURN },
+  { key: 'right-1', game: 'racer', position: [SIDE, 0, 0.75], rotation: -TURN },
+  { key: 'right-2', game: 'breaker', position: [SIDE, 0, -0.95], rotation: -TURN },
+  { key: 'right-3', game: 'swarm', position: [SIDE, 0, -2.65], rotation: -TURN },
 ];
 
 export const PINBALLS = [

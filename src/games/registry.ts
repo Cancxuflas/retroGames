@@ -9,10 +9,11 @@ import {
 import { Breaker } from './breaker';
 import { Duel } from './duel/duel';
 import { Muncher } from './muncher';
+import { Racer } from './racer/racer';
 import { Serpent } from './serpent';
 import { Swarm } from './swarm';
 
-export type GameId = 'duel' | 'muncher' | 'serpent' | 'breaker' | 'swarm';
+export type GameId = 'duel' | 'racer' | 'muncher' | 'serpent' | 'breaker' | 'swarm';
 
 export interface GameInfo {
   id: GameId;
@@ -61,6 +62,29 @@ export const GAMES: readonly GameInfo[] = [
     ],
     warmup: 520,
     create: (ctx) => new Duel(ctx),
+  },
+  {
+    id: 'racer',
+    title: 'Ruta Neón',
+    goal: 'Cruza cinco paisajes antes de que se acabe el tiempo y adelanta a tus siete rivales.',
+    controls: 'Izquierda y derecha para girar, abajo o K para frenar, espacio o J para el turbo. El coche acelera solo',
+    color: '#2f8bff',
+    accent: '#ff7be5',
+    touch: {
+      vertical: false,
+      buttons: [
+        { control: 'alt', label: 'Freno' },
+        { control: 'action', label: 'Turbo' },
+      ],
+    },
+    screen: LANDSCAPE,
+    moves: [
+      ['Derrape', 'Gira y frena a la vez'],
+      ['Rebufo', 'Pégate detrás de un coche'],
+      ['Por los pelos', 'Adelanta rozando'],
+    ],
+    warmup: 700,
+    create: (ctx) => new Racer(ctx),
   },
   {
     id: 'muncher',

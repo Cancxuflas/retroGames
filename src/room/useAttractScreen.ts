@@ -9,9 +9,8 @@ const SCALE = 0.5;
 const FRAME = 1 / 20;
 
 /** Pantalla viva: la máquina juega sola con la misma lógica que usa el jugador. */
-export function useAttractScreen(info: GameInfo | null, offset: number) {
+export function useAttractScreen(info: GameInfo, offset: number) {
   const screen = useMemo(() => {
-    if (!info) return null;
     const canvas = document.createElement('canvas');
     canvas.width = info.screen.width * SCALE;
     canvas.height = info.screen.height * SCALE;
@@ -27,12 +26,12 @@ export function useAttractScreen(info: GameInfo | null, offset: number) {
     return { ctx, texture, start, game, overTime: 0 };
   }, [info]);
 
-  useEffect(() => () => screen?.texture.dispose(), [screen]);
+  useEffect(() => () => screen.texture.dispose(), [screen]);
 
   // El desfase reparte los redibujados entre fotogramas distintos.
   const clock = useRef(offset);
   useFrame((_, delta) => {
-    if (!screen || useArcade.getState().view === 'play') return;
+    if (useArcade.getState().view === 'play') return;
     clock.current += Math.min(delta, 0.1);
     if (clock.current < FRAME) return;
     const steps = Math.min(6, Math.floor(clock.current / STEP));
@@ -46,5 +45,5 @@ export function useAttractScreen(info: GameInfo | null, offset: number) {
     screen.texture.needsUpdate = true;
   });
 
-  return screen?.texture ?? null;
+  return screen.texture;
 }

@@ -5,26 +5,23 @@ import { gameById } from '../games/registry';
 import { useArcade } from '../store';
 import { BODY_WIDTH, cabinetGeometry, HALF_WIDTH, PANEL } from './cabinetGeometry';
 import { CABINET_SCALE, type CabinetSpot } from './layout';
-import { comingSoonTexture, marqueeTexture, sideArtTexture } from './textures';
+import { marqueeTexture, sideArtTexture } from './textures';
 import { useAttractScreen } from './useAttractScreen';
 
-const OFF = { title: 'Pronto', color: '#5a4bd6', accent: '#8f7bff' };
 const BUTTON_COLORS = ['#ff3d5a', '#ffd23f', '#22e6ff', '#4dff9d'];
 
 export function Cabinet({ spot, index }: { spot: CabinetSpot; index: number }) {
-  const info = spot.game ? gameById(spot.game) : null;
-  const { title, color, accent } = info ?? OFF;
-  const lit = info !== null;
-  const wide = info !== null && info.screen.width > info.screen.height;
+  const info = gameById(spot.game);
+  const { title, color, accent, screen } = info;
+  const wide = screen.width > screen.height;
 
   const attract = useAttractScreen(info, index * 0.012);
   const textures = useMemo(
     () => ({
       marquee: marqueeTexture(title, color, accent),
       side: sideArtTexture(color, accent),
-      soon: info ? null : comingSoonTexture(),
     }),
-    [info, title, color, accent],
+    [title, color, accent],
   );
 
   const group = useRef<Group>(null);
@@ -35,9 +32,9 @@ export function Cabinet({ spot, index }: { spot: CabinetSpot; index: number }) {
   useFrame((_, delta) => {
     const target = useArcade.getState().highlighted === spot.key ? 1 : 0;
     glow.current = MathUtils.damp(glow.current, target, 9, delta);
-    const level = (lit ? 1.7 : 0.45) + glow.current * 1.5;
+    const level = 1.7 + glow.current * 1.5;
     for (const trim of trims.current) trim?.color.set(color).multiplyScalar(level);
-    marquee.current?.color.setScalar((lit ? 1.05 : 0.3) + glow.current * 0.5);
+    marquee.current?.color.setScalar(1.05 + glow.current * 0.5);
     group.current?.scale.setScalar(CABINET_SCALE * (1 + glow.current * 0.025));
   });
 
@@ -45,9 +42,7 @@ export function Cabinet({ spot, index }: { spot: CabinetSpot; index: number }) {
     event.stopPropagation();
     // Arrastrar el dedo no cuenta como elegir la máquina.
     if (event.delta > 8) return;
-    const { select, notify } = useArcade.getState();
-    if (spot.game) select(spot.game);
-    else notify('Esta máquina todavía no tiene juego. Prueba una de las encendidas.');
+    useArcade.getState().select(spot.game);
   };
 
   return (
@@ -80,7 +75,7 @@ export function Cabinet({ spot, index }: { spot: CabinetSpot; index: number }) {
               map={textures.side}
               emissiveMap={textures.side}
               emissive="#ffffff"
-              emissiveIntensity={lit ? 0.42 : 0.1}
+              emissiveIntensity={0.42}
               roughness={0.4}
               side={2}
             />
@@ -99,7 +94,7 @@ export function Cabinet({ spot, index }: { spot: CabinetSpot; index: number }) {
         </mesh>
         <mesh position-z={0.006}>
           <planeGeometry args={wide ? [0.632, 0.474] : [0.372, 0.496]} />
-          <meshBasicMaterial map={attract ?? textures.soon} toneMapped={false} />
+          <meshBasicMaterial map={attract} toneMapped={false} />
         </mesh>
       </group>
 
@@ -109,7 +104,7 @@ export function Cabinet({ spot, index }: { spot: CabinetSpot; index: number }) {
         <meshBasicMaterial ref={marquee} map={textures.marquee} toneMapped={false} />
       </mesh>
 
-      <ControlPanel color={color} lit={lit} />
+      <ControlPanel color={color} />
       <CoinDoor color={color} />
 
       {/* Volumen invisible: hace que toda la máquina sea fácil de pulsar */}
@@ -120,7 +115,7 @@ export function Cabinet({ spot, index }: { spot: CabinetSpot; index: number }) {
   );
 }
 
-function ControlPanel({ color, lit }: { color: string; lit: boolean }) {
+function ControlPanel({ color }: { color: string }) {
   return (
     <group position={[0, 0.952, 0.332]} rotation-x={0.367}>
       <mesh position-y={0.002} rotation-x={-Math.PI / 2}>
@@ -141,7 +136,7 @@ function ControlPanel({ color, lit }: { color: string; lit: boolean }) {
           <meshStandardMaterial
             color={button}
             emissive={button}
-            emissiveIntensity={lit ? 0.9 : 0.12}
+            emissiveIntensity={0.9}
             roughness={0.3}
           />
         </mesh>
