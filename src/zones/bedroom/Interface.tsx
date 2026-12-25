@@ -16,7 +16,7 @@ const clearNotice = () => useBedroom.setState({ notice: null });
 export default function BedroomInterface() {
   const program = useComputerPath();
   const atComputer = program !== null;
-  const { highlighted, notice, ceiling, lamp, petDerek } = useBedroom();
+  const { highlighted, notice, ceiling, lamp, petDerek, movePlush } = useBedroom();
   const failed = useStage((state) => state.status === 'failed');
   const bar = useBottomBar<HTMLElement>();
   useNotice(notice, clearNotice);
@@ -36,9 +36,10 @@ export default function BedroomInterface() {
     return () => window.removeEventListener('pointerdown', unlockAudio);
   }, []);
 
-  // Derek solo tiene botón cuando está en la escena.
-  const buttons: Pick<RoomObject, 'id' | 'title' | 'isOn' | 'use'>[] = [...OBJECTS];
+  // Derek y los peluches solo tienen botón cuando están en la escena.
+  const buttons: (Pick<RoomObject, 'id' | 'title' | 'isOn'> & { use: (byKeyboard: boolean) => void })[] = [...OBJECTS];
   if (petDerek) buttons.push({ id: 'derek', title: 'Acariciar a Derek', use: petDerek });
+  if (movePlush) buttons.push({ id: 'peluches', title: 'Mover un peluche', use: movePlush });
 
   return (
     <>
@@ -66,9 +67,9 @@ export default function BedroomInterface() {
               type="button"
               className={highlighted === id ? 'object on' : 'object'}
               aria-pressed={isOn?.({ ceiling, lamp })}
-              onClick={() => {
+              onClick={(event) => {
                 unlockAudio();
-                use();
+                use(event.detail === 0);
               }}
               onPointerEnter={() => highlight(id)}
               onPointerLeave={() => highlight(null)}

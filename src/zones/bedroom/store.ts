@@ -12,6 +12,8 @@ interface BedroomState {
   seated: boolean;
   /** Lo pone Derek mientras está en la habitación. */
   petDerek: (() => void) | null;
+  /** Lo ponen los peluches si hay alguno: con el teclado coge el siguiente. */
+  movePlush: ((byKeyboard: boolean) => void) | null;
 }
 
 export const useBedroom = create<BedroomState>()(() => ({
@@ -21,6 +23,7 @@ export const useBedroom = create<BedroomState>()(() => ({
   notice: null,
   seated: false,
   petDerek: null,
+  movePlush: null,
 }));
 
 export type Lights = Pick<BedroomState, 'ceiling' | 'lamp'>;

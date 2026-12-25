@@ -6,7 +6,9 @@ import { Hotspot } from '../../../core/Hotspot';
 import { reducedMotion } from '../../../core/motion';
 import { useDisposable } from '../../../core/useDisposable';
 import { STEP } from '../../../engine/types';
+import { SoftShadow } from '../SoftShadow';
 import { useBedroom } from '../store';
+import { derekAt } from '../toys/whereabouts';
 import { Brain, turnTo } from './brain';
 import { CatModel } from './CatModel';
 import { type Activity, approach, poseAt } from './pose';
@@ -18,10 +20,6 @@ const CURIOSITY: Partial<Record<Activity, number>> = { sit: 1, stand: 1, loaf: 0
 
 const target = new Vector3();
 const { clamp, damp } = MathUtils;
-
-const SHADOW_VERTEX = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
-const SHADOW_FRAGMENT = `varying vec2 vUv; uniform float strength;
-void main() { gl_FragColor = vec4(0.03, 0.02, 0.05, strength * smoothstep(1.0, 0.15, length(vUv * 2.0 - 1.0))); }`;
 
 export function Derek({ quiet }: { quiet: boolean }) {
   const model = useDisposable(() => new CatModel(), []);
@@ -65,6 +63,7 @@ export function Derek({ quiet }: { quiet: boolean }) {
     const { activity, position } = brain;
     const isPetted = brain.petted > 0;
     place.current!.position.set(...position);
+    [derekAt.x, derekAt.y, derekAt.z] = position;
     body.current!.rotation.y = brain.yaw;
     const pace = activity === 'walk' || activity === 'jump' ? 16 : 5;
     approach(s.pose, poseAt(brain.motion), 1 - Math.exp(-pace * dt));
@@ -126,18 +125,7 @@ export function Derek({ quiet }: { quiet: boolean }) {
           <mesh visible={false} position={[0, 0.24, 0.02]} scale={[0.2, 0.29, 0.33]}>
             <sphereGeometry args={[1, 10, 8]} />
           </mesh>
-          <mesh position={[0, 0.006, -0.02]} rotation-x={-Math.PI / 2} scale={[0.5, 0.78, 1]}>
-            <planeGeometry />
-            <shaderMaterial
-              vertexShader={SHADOW_VERTEX}
-              fragmentShader={SHADOW_FRAGMENT}
-              uniforms={strength}
-              transparent
-              depthWrite={false}
-              polygonOffset
-              polygonOffsetFactor={-2}
-            />
-          </mesh>
+          <SoftShadow uniforms={strength} size={[0.5, 0.78]} position={[0, 0.006, -0.02]} />
         </group>
       </Hotspot>
     </group>

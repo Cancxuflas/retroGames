@@ -18,6 +18,7 @@ import { MODELS } from './models';
 import { OBJECTS } from './objects';
 import { useComputerPath } from './route';
 import { useBedroom } from './store';
+import { Toys } from './toys/Toys';
 
 export default function BedroomScene() {
   const quality = useStage((state) => state.quality);
@@ -49,6 +50,7 @@ export default function BedroomScene() {
         );
       })}
       <Derek quiet={atComputer} />
+      <Toys quiet={atComputer} />
       <RoomCamera atComputer={atComputer} />
       <EffectComposer multisampling={quality === 0 ? 0 : 4}>
         <Bloom mipmapBlur intensity={0.6} luminanceThreshold={0.92} luminanceSmoothing={0.2} />
