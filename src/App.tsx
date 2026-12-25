@@ -60,7 +60,7 @@ export function App() {
           </Suspense>
         </Boundary>
       )}
-      <div className={status === 'loading' || covered ? 'veil on' : 'veil'}>
+      <div aria-live="polite" className={status === 'loading' || covered ? 'veil on' : 'veil'}>
         {status === 'loading' && <p>{zone.loading}</p>}
       </div>
       <Boundary key={zone.id} fallback={BROKEN}>

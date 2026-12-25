@@ -106,7 +106,7 @@ export function Window({ program, state, active, order, compact }: Props) {
           <svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" /></svg>
         </button>
       </header>
-      <div className="content">
+      <div className="content" tabIndex={0} role="group" aria-label={`Contenido de ${title}`}>
         <Boundary fallback={<p className="empty" role="alert">No se ha podido abrir este programa. Prueba a recargar la página.</p>}>
           <Suspense fallback={<p className="empty">Abriendo…</p>}>
             <Component />

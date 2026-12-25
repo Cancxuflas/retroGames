@@ -54,6 +54,8 @@ export default function StageCanvas({ zone }: { zone: ZoneModule }) {
   return (
     <Canvas
       className="scene"
+      // Todo lo que se puede hacer en la escena está también en los botones de la interfaz.
+      aria-hidden
       style={{ cursor: pointing ? 'pointer' : 'default' }}
       frameloop={isStill || !compiled ? 'never' : 'always'}
       dpr={quality === 0 ? 1 : [1, 1.75]}

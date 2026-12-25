@@ -121,7 +121,7 @@ export function GameScreen({ id, roomReady }: { id: GameId; roomReady: boolean }
     '--ratio': info.screen.width / info.screen.height,
   } as CSSProperties;
   const layout = inRoom ? 'play in-room' : info.screen.width > info.screen.height ? 'play wide' : 'play';
-  const screen = <canvas ref={canvas} tabIndex={-1} aria-label={`Partida de ${info.title}`} />;
+  const screen = <canvas ref={canvas} tabIndex={-1} role="img" aria-label={`Partida de ${info.title}`} />;
   return (
     <main className={layout} style={style}>
       <header>
@@ -133,7 +133,7 @@ export function GameScreen({ id, roomReady }: { id: GameId; roomReady: boolean }
           Pausa
         </button>
       </header>
-      <aside className="about">
+      <aside className="about" aria-label="Sobre el juego">
         <h1>{info.title}</h1>
         <p>{info.goal}</p>
       </aside>
@@ -167,7 +167,7 @@ export function GameScreen({ id, roomReady }: { id: GameId; roomReady: boolean }
           </div>
         )}
       </div>
-      <aside className="help">
+      <aside className="help" aria-label="Récord y controles">
         <h3>Récord</h3>
         <p className="score">{best.toLocaleString('es-ES')}</p>
         <h3>Controles</h3>
