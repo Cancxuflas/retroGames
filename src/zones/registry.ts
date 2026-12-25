@@ -26,7 +26,7 @@ export const ZONES: readonly Zone[] = [
     id: 'sala-neon',
     status: 'open',
     title: 'Sala Neón',
-    description: 'Siete máquinas recreativas para jugar.',
+    description: 'Ocho máquinas para jugar, una con peluches de premio.',
     loading: 'Encendiendo las máquinas…',
     Scene: lazy(arcade.Scene),
     Interface: lazy(arcade.Interface),

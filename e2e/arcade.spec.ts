@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 const GAMES = [
   'Pinball Nova',
+  'La Zarpa',
   'Duelo Neón',
   'Ruta Neón',
   'Tragapilas',

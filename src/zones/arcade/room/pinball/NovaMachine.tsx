@@ -11,26 +11,25 @@ import {
   type MeshBasicMaterial,
   Shape,
   SRGBColorSpace,
+  type Texture,
 } from 'three';
 import { build, type Model } from '../../../../core/Model';
 import { useDisposable } from '../../../../core/useDisposable';
 import { live } from '../../../../engine/live';
 import { STEP } from '../../../../engine/types';
-import { DISPLAY_SCREEN, drawDisplay } from '../../../../games/pinball/display';
+import { DISPLAY_SCREEN } from '../../../../games/dotMatrix';
+import { drawDisplay } from '../../../../games/pinball/display';
 import { Pinball } from '../../../../games/pinball/pinball';
 import { TABLE } from '../../../../games/pinball/table';
 import { selectGame } from '../../route';
 import { useArcade } from '../../store';
-import { type PinballSpot, TABLE_POSE } from '../layout';
-import { paintLegs } from '../Pinball';
+import { INNER_LAYER, type MachineSpot, TABLE_POSE } from '../layout';
 import { glassMaterial, TableModel } from './TableModel';
 import { glassTexture, novaBackglass } from './textures';
 
 const { width: W, length: L } = TABLE;
 const SIDE = 1.1;
 const DISPLAY_FRAME = 1 / 20;
-/** Capa que la cámara ve y el reflejo del suelo no: desde abajo, el mueble tapa la mesa. */
-const TABLE_LAYER = 1;
 const demo = () => new Pinball({ random: Math.random, play: () => {} });
 
 /** Lateral del mueble: más alto por el fondo, como los de verdad. */
@@ -68,7 +67,7 @@ function paintTrim(m: Model) {
 /** Cabezal y patas, en metros. */
 function paintStand(m: Model) {
   m.add(new BoxGeometry(0.82, 0.76, 0.2), '#1a0d38', [0, 1.55, -0.62]);
-  paintLegs(m, 0.31);
+  for (const x of [-0.31, 0.31]) for (const z of [-0.5, 0.74]) m.add(new BoxGeometry(0.05, 0.74, 0.05), '#c9c4e0', [x, 0.36, z]);
 }
 
 function canvasTexture(canvas: HTMLCanvasElement) {
@@ -78,17 +77,17 @@ function canvasTexture(canvas: HTMLCanvasElement) {
 }
 
 /** Pinball Nova: la partida ocurre sobre este mismo mueble, tanto de demostración como al jugar. */
-export function NovaMachine({ spot }: { spot: PinballSpot }) {
+export function NovaMachine({ spot, env }: { spot: MachineSpot; env: Texture }) {
   const renderer = useThree((state) => state.gl);
   const camera = useThree((state) => state.camera);
   const table = useDisposable(() => {
-    const model = new TableModel(renderer);
-    model.group.traverse((part) => part.layers.set(TABLE_LAYER));
+    const model = new TableModel(env, renderer);
+    model.group.traverse((part) => part.layers.set(INNER_LAYER));
     return model;
-  }, [renderer]);
+  }, [env, renderer]);
   useLayoutEffect(() => {
-    camera.layers.enable(TABLE_LAYER);
-    return () => camera.layers.disable(TABLE_LAYER);
+    camera.layers.enable(INNER_LAYER);
+    return () => camera.layers.disable(INNER_LAYER);
   }, [camera]);
 
   const parts = useDisposable(() => {

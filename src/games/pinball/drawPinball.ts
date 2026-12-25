@@ -1,5 +1,6 @@
 import { HALO, litCell, paintLitLamps, paintPlayfield } from './art';
-import { DISPLAY_SCREEN, drawDisplay, PINBALL_SCREEN } from './display';
+import { DISPLAY_SCREEN } from '../dotMatrix';
+import { drawDisplay, PINBALL_SCREEN } from './display';
 import type { Pinball } from './pinball';
 import {
   BALL_RADIUS,

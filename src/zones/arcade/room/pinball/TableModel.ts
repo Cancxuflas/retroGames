@@ -43,7 +43,6 @@ import {
   WALLS,
 } from '../../../../games/pinball/table';
 import { ballMaterial } from './ballMaterial';
-import { neonEnvironment } from './environment';
 import {
   band,
   cylinder,
@@ -80,7 +79,6 @@ const texture = (canvas: HTMLCanvasElement, anisotropy: number) => {
 export class TableModel {
   readonly group = new Group();
 
-  private readonly env: Texture;
   private readonly owned = new Set<Disposable>();
   private readonly field: MeshPhysicalMaterial;
   private readonly lamps: { material: MeshBasicMaterial; mesh: Mesh; level: number }[] = [];
@@ -96,8 +94,7 @@ export class TableModel {
   private readonly spring: Mesh;
   private readonly eye = new Vector3();
 
-  constructor(renderer: WebGLRenderer) {
-    this.env = this.own(neonEnvironment(renderer)).texture;
+  constructor(private readonly env: Texture, renderer: WebGLRenderer) {
     const anisotropy = renderer.capabilities.getMaxAnisotropy();
     const art = this.own(texture(paintPlayfield(), anisotropy));
     const lit = this.own(texture(paintLitLamps(), anisotropy));

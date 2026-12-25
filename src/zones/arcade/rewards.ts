@@ -12,6 +12,6 @@ export function rewards(id: GameId, game: Pick<Game, 'score' | 'isOver' | 'won'>
   if (id === 'pinball' && game.score >= PINBALL_GOAL) earned.push('millon');
   if (id === 'duel' && game.won) earned.push('torneo');
   if (id === 'racer' && game.won) earned.push('carrera');
-  if (GAMES.every((item) => after[item.id])) earned.push('siete');
+  if (GAMES.every((item) => after[item.id])) earned.push('maquinas');
   return earned;
 }

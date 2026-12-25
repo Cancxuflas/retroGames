@@ -16,10 +16,12 @@ export const PINBALL_GOAL = 1_000_000;
 export const ACHIEVEMENTS = [
   { id: 'moneda', title: 'Primera moneda', goal: 'Termina una partida en la sala recreativa.' },
   { id: 'superacion', title: 'Contra ti', goal: 'Supera uno de tus récords.' },
-  { id: 'siete', title: 'Las siete máquinas', goal: 'Puntúa en todos los juegos.' },
+  { id: 'maquinas', title: 'Todas las máquinas', goal: 'Puntúa en todos los juegos.' },
   { id: 'torneo', title: 'Campeón de Duelo Neón', goal: 'Gana el torneo, jefe final incluido.' },
   { id: 'carrera', title: 'Primero en meta', goal: 'Gana la carrera de Ruta Neón.' },
   { id: 'millon', title: 'El millón', goal: 'Consigue un millón de puntos en Pinball Nova.' },
+  { id: 'peluche', title: 'Buena zarpa', goal: 'Saca un peluche de La Zarpa.' },
+  { id: 'coleccion', title: 'Colección completa', goal: 'Consigue los seis peluches distintos.' },
   { id: 'paseo', title: 'De puerta en puerta', goal: 'Visita todas las zonas abiertas.' },
   { id: 'oscuras', title: 'A oscuras', goal: 'Apaga todas las luces de la habitación.' },
   { id: 'cotilla', title: 'Cotilla', goal: 'Abre todos los programas del ordenador.' },

@@ -60,6 +60,7 @@ const SOUNDS: Record<SoundName, Tone[]> = {
     { type: 'noise', from: 2800, to: 900, duration: 0.018, gain: 0.3 },
     { type: 'triangle', from: 420, to: 260, duration: 0.03, gain: 0.12 },
   ],
+  motor: [{ type: 'triangle', from: 92, to: 84, duration: 0.1, gain: 0.07 }],
   punch: [
     { type: 'square', from: 190, to: 55, duration: 0.1, gain: 0.14 },
     { type: 'sawtooth', from: 900, to: 120, duration: 0.05, gain: 0.05 },

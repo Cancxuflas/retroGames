@@ -1,3 +1,5 @@
+import type { PlushId } from '../plushes/kinds';
+
 /** Resolución lógica de los juegos verticales (3:4). */
 export const WIDTH = 480;
 export const HEIGHT = 640;
@@ -72,12 +74,15 @@ export type SoundName =
   | 'plunger'
   | 'knocker'
   | 'drain'
-  | 'switch';
+  | 'switch'
+  | 'motor';
 
 export interface GameContext {
   /** Generador de números en [0, 1). Se inyecta para poder probar los juegos. */
   random: () => number;
   play: (sound: SoundName) => void;
+  /** Se ha ganado un peluche. Solo lo escucha la partida de verdad, no la demostración. */
+  prize?: (plush: PlushId) => void;
 }
 
 /** Contrato que cumple cada juego. La lógica no conoce ni React ni el DOM. */
@@ -86,6 +91,8 @@ export interface Game {
   readonly isOver: boolean;
   /** Título del resultado cuando la partida acaba bien. */
   readonly ending?: string | null;
+  /** Qué pasa después, bajo el resultado. */
+  readonly epilogue?: string | null;
   /** Se ha ganado, en los juegos que se pueden ganar. */
   readonly won?: boolean;
   update(dt: number, input: Input): void;

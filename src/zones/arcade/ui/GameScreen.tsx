@@ -26,7 +26,7 @@ export function GameScreen({ id, roomReady }: { id: GameId; roomReady: boolean }
   const display = useMemo(() => (inRoom ? info.display! : WHOLE_GAME(info)), [inRoom, info]);
   const best = useArcade((state) => state.best[id] ?? 0);
   const [phase, setPhase] = useState<Phase>('ready');
-  const [result, setResult] = useState({ score: 0, isRecord: false, ending: '' });
+  const [result, setResult] = useState({ score: 0, isRecord: false, ending: '', epilogue: '' });
   const [controls] = useState(() => new Controls());
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -43,9 +43,9 @@ export function GameScreen({ id, roomReady }: { id: GameId; roomReady: boolean }
   );
   const finish = useCallback(
     (game: Game) => {
-      const { score, ending } = game;
+      const { score, ending, epilogue } = game;
       const isRecord = settle(game);
-      setResult({ score, isRecord, ending: ending ?? '' });
+      setResult({ score, isRecord, ending: ending ?? '', epilogue: epilogue ?? '' });
       setPhase('over');
     },
     [settle],
@@ -167,6 +167,7 @@ export function GameScreen({ id, roomReady }: { id: GameId; roomReady: boolean }
               <>
                 <h2>{result.ending || (result.isRecord ? '¡Nuevo récord!' : 'Fin de la partida')}</h2>
                 <p className="score">{result.score.toLocaleString('es-ES')}</p>
+                {result.epilogue && <p>{result.epilogue}</p>}
                 <p>
                   {result.isRecord
                     ? 'Es tu mejor puntuación'

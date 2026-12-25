@@ -1,11 +1,13 @@
+import { useThree } from '@react-three/fiber';
 import { build } from '../../../core/Model';
 import { useDisposable } from '../../../core/useDisposable';
 import { Cabinet } from './Cabinet';
+import { neonEnvironment } from './environment';
 import { FloorReflector } from './FloorReflector';
-import { CABINETS, PINBALLS, ROOM } from './layout';
+import { ClawMachine } from './claw/ClawMachine';
+import { CABINETS, CLAW, PINBALL, ROOM } from './layout';
 import { paintNeon } from './neon';
 import { NovaMachine } from './pinball/NovaMachine';
-import { Pinball } from './Pinball';
 import { floorTexture, wallTexture } from './textures';
 
 const DEPTH = ROOM.front - ROOM.back;
@@ -14,6 +16,9 @@ const CYAN = '#22e6ff';
 const MAGENTA = '#ff2fa8';
 
 export function Room({ reflections }: { reflections: boolean }) {
+  const renderer = useThree((state) => state.gl);
+  // Uno para los dos muebles con cromados: hacerlo cuesta medio segundo.
+  const env = useDisposable(() => neonEnvironment(renderer), [renderer]);
   return (
     <>
       <color attach="background" args={['#07041a']} />
@@ -24,13 +29,8 @@ export function Room({ reflections }: { reflections: boolean }) {
       {CABINETS.map((spot, i) => (
         <Cabinet key={spot.key} spot={spot} index={i} />
       ))}
-      {PINBALLS.map((spot) =>
-        spot.game ? (
-          <NovaMachine key={spot.key} spot={spot} />
-        ) : (
-          <Pinball key={spot.key} id={spot.key} position={spot.position} colors={spot.colors} />
-        ),
-      )}
+      <NovaMachine spot={PINBALL} env={env.texture} />
+      <ClawMachine spot={CLAW} env={env.texture} />
     </>
   );
 }

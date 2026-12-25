@@ -73,9 +73,9 @@ describe('Logros de una partida', () => {
     expect(rewards('pinball', { score: PINBALL_GOAL, isOver: true }, {}, {})).toContain('millon');
   });
 
-  it('puntuar en los siete tiene premio', () => {
+  it('puntuar en todas las máquinas tiene premio', () => {
     const all = Object.fromEntries(GAMES.map(({ id }) => [id, 1]));
-    expect(rewards('swarm', lost, all, all)).toContain('siete');
-    expect(rewards('swarm', lost, {}, { ...all, duel: 0 })).not.toContain('siete');
+    expect(rewards('swarm', lost, all, all)).toContain('maquinas');
+    expect(rewards('swarm', lost, {}, { ...all, duel: 0 })).not.toContain('maquinas');
   });
 });

@@ -4,8 +4,9 @@ import type { Controls } from '../../../engine/controls';
 import { live } from '../../../engine/live';
 import { type Game, STEP } from '../../../engine/types';
 import type { GameInfo } from '../../../games/registry';
+import { winPlush } from '../../../plushes/store';
 
-const newGame = (info: GameInfo) => info.create({ random: Math.random, play: playSound });
+const newGame = (info: GameInfo) => info.create({ random: Math.random, play: playSound, prize: winPlush });
 
 /** Bucle de paso fijo que simula y dibuja la partida mientras `running` sea true. */
 export function useGameLoop(

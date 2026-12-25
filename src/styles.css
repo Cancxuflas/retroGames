@@ -173,9 +173,14 @@ canvas:focus {
 }
 .lobby nav {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 10px;
-  width: min(1080px, 100%);
+  width: min(1240px, 100%);
+}
+@media (max-width: 1190px) {
+  .lobby nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .machine {
   display: grid;
@@ -511,7 +516,7 @@ canvas:focus {
   }
   /* Todas las máquinas en una fila: así se sigue viendo la sala. */
   .lobby nav {
-    grid-template-columns: repeat(7, auto);
+    grid-template-columns: repeat(8, auto);
     gap: 6px;
   }
   .machine {
@@ -527,7 +532,7 @@ canvas:focus {
     display: none;
   }
 }
-/* Pinball: se juega sobre el mueble de la sala, que queda a la vista detrás */
+/* Pinball y La Zarpa: se juegan sobre su mueble de la sala, que queda a la vista detrás */
 .play.in-room {
   background: none;
   pointer-events: none;

@@ -8,7 +8,10 @@ import {
 } from '../engine/types';
 import { Breaker } from './breaker';
 import { Duel } from './duel/duel';
-import { DISPLAY_SCREEN, drawDisplay, PINBALL_SCREEN } from './pinball/display';
+import { Claw } from './claw/claw';
+import { drawClawDisplay } from './claw/drawClaw';
+import { DISPLAY_SCREEN } from './dotMatrix';
+import { drawDisplay, PINBALL_SCREEN } from './pinball/display';
 import { Pinball } from './pinball/pinball';
 import { Muncher } from './muncher';
 import { Racer } from './racer/racer';
@@ -17,6 +20,7 @@ import { Swarm } from './swarm';
 
 export type GameId =
   | 'pinball'
+  | 'claw'
   | 'duel'
   | 'racer'
   | 'muncher' | 'serpent' | 'breaker' | 'swarm';
@@ -72,6 +76,33 @@ export const GAMES: readonly GameInfo[] = [
       ['Empujar la mesa', 'Arriba o K, sin abusar'],
     ],
     create: (ctx) => new Pinball(ctx),
+  },
+  {
+    id: 'claw',
+    title: 'La Zarpa',
+    goal: 'Cinco intentos para sacar un peluche. Los que ganes te esperan en tu habitación.',
+    controls: 'Flechas o WASD para mover la pinza, espacio para soltarla y K para mirar de lado',
+    color: '#2fd6e0',
+    accent: '#ff5fa8',
+    touch: {
+      vertical: true,
+      buttons: [
+        { control: 'action', label: 'Soltar' },
+        { control: 'alt', label: 'De lado' },
+      ],
+    },
+    screen: PORTRAIT,
+    display: {
+      screen: DISPLAY_SCREEN,
+      draw: (ctx, game) => game instanceof Claw && drawClawDisplay(ctx, game),
+    },
+    moves: [
+      ['Calcular el fondo', 'K para mirar de lado'],
+      ['Balanceo', 'Espera a que la pinza se pare'],
+      ['Frenar la bajada', 'Espacio otra vez'],
+      ['Los más valiosos', 'Derek y Nova'],
+    ],
+    create: (ctx) => new Claw(ctx),
   },
   {
     id: 'duel',

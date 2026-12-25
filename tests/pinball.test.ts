@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SoundName } from '../src/engine/types';
-import { composeDisplay, DISPLAY } from '../src/games/pinball/display';
+import { DISPLAY } from '../src/games/dotMatrix';
+import { composeDisplay } from '../src/games/pinball/display';
 import { GRAVITY, Physics } from '../src/games/pinball/physics';
 import { Pinball } from '../src/games/pinball/pinball';
 import { MISSIONS, Rules } from '../src/games/pinball/rules';
