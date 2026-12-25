@@ -415,7 +415,8 @@ canvas:focus {
     pointer-events: none;
   }
   .pad.cross {
-    grid-template: repeat(3, 48px) / repeat(3, 56px);
+    grid-template-rows: repeat(3, 48px);
+    grid-template-columns: repeat(3, 54px);
   }
   .buttons {
     max-width: 144px;
