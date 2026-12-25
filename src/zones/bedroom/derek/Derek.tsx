@@ -14,7 +14,7 @@ import { speak } from './voice';
 const SIZE = 1.45;
 /** Cuánto atiende al cursor según lo que hace. */
 const CURIOSITY: Partial<Record<Activity, number>> = { sit: 1, stand: 1, loaf: 0.9, walk: 0.35 };
-const MEOW_SECONDS = 0.65;
+const MEOW_SECONDS = 0.85;
 const NOTICES = {
   purrs: 'Derek ronronea.',
   tires: 'Derek maúlla: ya ha tenido bastante.',

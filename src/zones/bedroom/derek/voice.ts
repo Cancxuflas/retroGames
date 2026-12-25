@@ -1,36 +1,76 @@
 import { audioOutput, noiseSource } from '../../../engine/audio';
 import { type CatSound, PURR_SECONDS } from './brain';
 
-/** Maullido: una nota que sube y cae, con el timbre de una boca que se abre y se cierra. */
-function meow(audio: AudioContext, out: AudioNode) {
-  const start = audio.currentTime;
-  const length = 0.55 + Math.random() * 0.25;
-  const pitch = 560 + Math.random() * 90;
-  const throat = audio.createOscillator();
-  throat.type = 'sawtooth';
-  throat.frequency.setValueAtTime(pitch * 0.8, start);
-  throat.frequency.linearRampToValueAtTime(pitch * 1.18, start + length * 0.3);
-  throat.frequency.linearRampToValueAtTime(pitch * 0.72, start + length);
-  const amp = audio.createGain();
-  amp.gain.setValueAtTime(0.0001, start);
-  amp.gain.linearRampToValueAtTime(0.42, start + length * 0.22);
-  amp.gain.linearRampToValueAtTime(0.32, start + length * 0.6);
-  amp.gain.linearRampToValueAtTime(0.0001, start + length);
-  // «mi-a-u»: cada filtro es una resonancia de la boca.
-  for (const [closed, open, end, gain] of [[500, 1050, 600, 1], [2300, 1700, 1000, 0.5]] as const) {
-    const mouth = audio.createBiquadFilter();
-    mouth.type = 'bandpass';
-    mouth.Q.value = 4;
-    mouth.frequency.setValueAtTime(closed, start);
-    mouth.frequency.linearRampToValueAtTime(open, start + length * 0.45);
-    mouth.frequency.linearRampToValueAtTime(end, start + length);
+/**
+ * Un maullido de verdad, medido cada 7 centésimas: su tono en hercios y la fuerza de cada
+ * armónico. El «mi-a-u» está en cómo la voz pasa del segundo al tercero y acaba en el primero.
+ * Medido sobre «Meow of a pleading cat», de Heismark (Wikimedia Commons, dominio público).
+ */
+const PITCH = [598, 597, 601, 603, 595, 593, 588, 583, 580, 579, 576, 569, 564, 560, 550, 539];
+const HARMONICS = [
+  [2, 3, 2, 2, 5, 9, 10, 8, 1, 0, 0, 3, 8, 11, 10, 2],
+  [4, 11, 18, 22, 22, 19, 12, 3, 4, 6, 4, 8, 9, 5, 2, 2],
+  [2, 11, 17, 33, 24, 32, 34, 34, 65, 47, 50, 100, 35, 13, 9, 4],
+  [0, 1, 4, 13, 11, 5, 6, 10, 10, 5, 5, 4, 0, 0, 0, 0],
+  [0, 0, 0, 1, 5, 11, 17, 19, 13, 14, 13, 1, 1, 1, 1, 0],
+  [0, 0, 0, 0, 1, 4, 5, 6, 8, 8, 11, 7, 12, 6, 1, 0],
+];
+/** Lo que dura el original. */
+const LENGTH = 1.05;
+
+export function meow(audio: BaseAudioContext, out: AudioNode) {
+  const start = audio.currentTime + 0.01;
+  // Derek es un macho robusto: algo más grave que el original, y nunca dos veces igual.
+  const tone = 0.86 + Math.random() * 0.12;
+  const length = LENGTH * (0.72 + Math.random() * 0.2);
+  const throat = audio.createGain();
+  throat.gain.value = 0.34;
+  throat.connect(out);
+
+  // La garganta tiembla un poco; sin esto suena a máquina.
+  const tremor = noiseSource(audio);
+  tremor.loop = true;
+  const slow = audio.createBiquadFilter();
+  slow.type = 'lowpass';
+  slow.frequency.value = 28;
+  const cents = audio.createGain();
+  cents.gain.value = 320;
+  tremor.connect(slow).connect(cents);
+
+  const sources: AudioScheduledSourceNode[] = [tremor];
+  const voice = (levels: readonly number[], k: number) => {
+    const string = audio.createOscillator();
+    string.frequency.setValueCurveAtTime(PITCH.map((hz) => hz * tone * k), start, length);
+    cents.connect(string.detune);
     const level = audio.createGain();
-    level.gain.value = gain;
-    throat.connect(mouth).connect(level).connect(amp);
+    level.gain.value = 0;
+    level.gain.setValueCurveAtTime([0, ...levels.map((v) => v / 100), 0], start, length);
+    string.connect(level).connect(throat);
+    sources.push(string);
+  };
+  HARMONICS.forEach((levels, i) => voice(levels, i + 1));
+  // La grabación no pasaba de 4 kHz: los dos siguientes prolongan la caída.
+  const last = HARMONICS.at(-1)!;
+  voice(last.map((v) => v * 0.6), 7);
+  voice(last.map((v) => v * 0.35), 8);
+
+  // Aire que se escapa con la voz.
+  const air = noiseSource(audio);
+  air.loop = true;
+  const lips = audio.createBiquadFilter();
+  lips.type = 'bandpass';
+  lips.frequency.value = 2400;
+  lips.Q.value = 0.8;
+  const breath = audio.createGain();
+  breath.gain.value = 0;
+  breath.gain.setValueCurveAtTime([0, 0.04, 0.09, 0.09, 0.06, 0.03, 0], start, length);
+  air.connect(lips).connect(breath).connect(throat);
+  sources.push(air);
+
+  for (const source of sources) {
+    source.start(start);
+    source.stop(start + length);
   }
-  amp.connect(out);
-  throat.start(start);
-  throat.stop(start + length);
 }
 
 /** Ronroneo: ruido grave que late unas 26 veces por segundo, al compás de la respiración. */
