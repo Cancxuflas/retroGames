@@ -1,10 +1,11 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import { useArcade } from './store';
-import { GameScreen } from './ui/GameScreen';
-import { Lobby } from './ui/Lobby';
-import { SceneBoundary } from './ui/SceneBoundary';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { SITE } from './config/site';
+import { Boundary } from './core/Boundary';
+import { useStage } from './core/stage';
+import { useNavigation } from './core/useNavigation';
+import { homeZone, openZone } from './zones/registry';
 
-const Scene = lazy(() => import('./room/Scene'));
+const StageCanvas = lazy(() => import('./core/StageCanvas'));
 
 /** Los rótulos se pintan en canvas, así que las fuentes deben estar cargadas antes. */
 function useFonts() {
@@ -23,32 +24,44 @@ function useFonts() {
   return ready;
 }
 
+const failScene = () => useStage.setState({ status: 'failed' });
+
+const BROKEN = (
+  <div className="broken" role="alert">
+    <p>No se ha podido cargar esta parte. Puede que haya una versión nueva de la web.</p>
+    <button type="button" className="ghost" onClick={() => location.reload()}>
+      Recargar
+    </button>
+  </div>
+);
+
+/** Muestra la zona que indica la dirección: su escena 3D y, encima, su interfaz. */
 export function App() {
   const fontsReady = useFonts();
-  const [scene, setScene] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const view = useArcade((state) => state.view);
-  const gameId = useArcade((state) => state.gameId);
-  const fail = useCallback(() => setScene('failed'), []);
+  const status = useStage((state) => state.status);
+  const zoneId = useNavigation((state) => state.path[0]);
+  const zone = openZone(zoneId) ?? homeZone();
 
-  // Sin sala 3D no hay viaje de cámara: se entra directamente al juego.
   useEffect(() => {
-    if (scene === 'failed' && view === 'approach') useArcade.getState().arrive();
-  }, [scene, view]);
+    if (zoneId !== zone.id) useNavigation.getState().replace([zone.id]);
+    document.title = `${zone.title} · ${SITE.name}`;
+  }, [zoneId, zone]);
 
   return (
     <>
       {fontsReady && (
-        <SceneBoundary onFail={fail}>
+        <Boundary onFail={failScene}>
           <Suspense fallback={null}>
-            <Scene onReady={() => setScene('ready')} />
+            <StageCanvas zone={zone} />
           </Suspense>
-        </SceneBoundary>
+        </Boundary>
       )}
-      {scene === 'loading' && <p className="loading">Encendiendo las máquinas…</p>}
-      {view === 'room' && <Lobby sceneFailed={scene === 'failed'} />}
-      {view === 'play' && gameId && (
-        <GameScreen key={gameId} id={gameId} roomReady={scene === 'ready'} />
-      )}
+      {status === 'loading' && <p className="loading">{zone.loading}</p>}
+      <Boundary key={zone.id} fallback={BROKEN}>
+        <Suspense fallback={null}>
+          <zone.Interface />
+        </Suspense>
+      </Boundary>
     </>
   );
 }

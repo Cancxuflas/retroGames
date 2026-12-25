@@ -32,19 +32,23 @@ Modelos, texturas y sonidos se generan por código. No hay imágenes ni archivos
 
 ```
 src/
+  config/   nombre y descripción del sitio
+  core/     navegación, Canvas 3D único, calidad, ajustes y guardado
   engine/   contrato de los juegos, mandos, sonido y utilidades de dibujo
   games/    los juegos y el registro que los reúne
     duel/   lucha: golpes, luchadores, IA, poses y escenarios
     racer/  coches: circuito, física, tráfico y dibujo
     pinball/ plano de la mesa, física, reglamento y marcador
-  room/     sala 3D: muebles, neones, texturas y cámara
-    pinball/ mesa del pinball en 3D
-  ui/       menú, pantalla de partida y mandos táctiles
-tests/      pruebas de la lógica de los juegos
+  zones/    registro de zonas y una carpeta por zona
+    arcade/ Sala Neón: sala 3D (room/), menú y partidas (ui/)
+tests/      pruebas de la lógica, en Node
+e2e/        pruebas en un navegador real
 ```
 
 Algunas decisiones:
 
+- **Zonas independientes.** Cada zona se descarga al entrar y libera su memoria gráfica al salir. Solo hay un Canvas 3D.
+- **Direcciones con almohadilla.** `#/sala-neon/pinball` se puede compartir y recargar en GitHub Pages sin configurar nada.
 - **La lógica no conoce React ni el DOM.** Cada juego cumple la interfaz `Game` (`update`, `draw`, `autopilot`), y por eso se puede probar en Node y pintar igual en la partida y en la máquina 3D.
 - **Paso fijo de 1/60 s.** El juego va a la misma velocidad en monitores de 60 y de 144 Hz.
 - **Azar inyectado.** Las pruebas usan un generador con semilla y siempre dan el mismo resultado.
@@ -60,13 +64,21 @@ Algunas decisiones:
 
 1. Crea una clase que implemente `Game` en `src/games/`.
 2. Regístrala en `src/games/registry.ts`.
-3. Asígnale una máquina en `src/room/layout.ts`.
+3. Asígnale una máquina en `src/zones/arcade/room/layout.ts`.
+
+### Añadir una zona
+
+1. Crea su carpeta en `src/zones/` con dos componentes: `Scene` (3D) e `Interface` (HTML).
+2. Regístrala en `src/zones/registry.ts`. No hay que tocar nada más.
+
+Las texturas y geometrías creadas fuera de JSX se piden con `useDisposable`, que las libera al salir.
 
 ## Desarrollo
 
 ```bash
 npm install
 npm run dev      # servidor local
-npm test         # pruebas
+npm test         # pruebas de la lógica
 npm run build    # versión de producción en dist/
+npm run test:e2e # pruebas en Chrome sobre dist/; compila antes
 ```

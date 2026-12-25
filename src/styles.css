@@ -56,6 +56,16 @@ canvas:focus {
   font-size: 20px;
   pointer-events: none;
 }
+.broken {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  gap: 16px;
+  place-content: center;
+  justify-items: center;
+  padding: 24px;
+  text-align: center;
+}
 .ghost {
   min-height: 44px;
   padding: 0 16px;
