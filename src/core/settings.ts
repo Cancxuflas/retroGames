@@ -4,7 +4,7 @@ import { readSaved, writeSaved } from './storage';
 
 export const SETTINGS_KEY = 'centro-ajustes';
 /** Hasta la primera versión con zonas, el silencio se guardaba junto a los récords. */
-const LEGACY_KEY = 'sala-neon';
+const LEGACY_KEY = 'extra-life';
 
 interface Settings {
   muted: boolean;

@@ -47,11 +47,7 @@ export function App() {
 
   useEffect(() => {
     // Una dirección desconocida o de una zona sin abrir lleva al mapa.
-    const { path, replace } = useNavigation.getState();
-    if (zoneId === undefined) return;
-    if (zone === MAP) replace([]);
-    // Se llegó con el nombre antiguo de la zona: se corrige sin perder el resto.
-    else if (zone.id !== zoneId) replace([zone.id, ...path.slice(1)]);
+    if (zoneId !== undefined && zone === MAP) useNavigation.getState().replace([]);
   }, [zoneId, zone]);
   useEffect(() => {
     if (zone !== MAP) visitZone(zone.id, OPEN_ZONES);

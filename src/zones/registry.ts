@@ -1,5 +1,4 @@
 import { lazy } from 'react';
-import { currentZoneId } from './renamed';
 import type { OpenZone, Zone, ZoneModule } from './types';
 
 const arcade = {
@@ -98,9 +97,7 @@ export const ZONES: readonly Zone[] = [
   },
 ];
 
-/** Acepta también las direcciones antiguas de zonas que han cambiado de nombre. */
 export function openZone(id: string | undefined): OpenZone | null {
-  const current = id === undefined ? id : currentZoneId(id);
-  const zone = ZONES.find((candidate) => candidate.id === current);
+  const zone = ZONES.find((candidate) => candidate.id === id);
   return zone?.status === 'open' ? zone : null;
 }

@@ -29,7 +29,7 @@ async function openRoom(page: Page) {
 const machine = (page: Page, title: string) =>
   page.getByRole('navigation', { name: 'Juegos' }).getByRole('button', { name: title });
 const saved = (page: Page) =>
-  page.evaluate(() => JSON.parse(localStorage.getItem('sala-neon') ?? '{}'));
+  page.evaluate(() => JSON.parse(localStorage.getItem('extra-life') ?? '{}'));
 
 for (const title of GAMES) {
   test(`${title}: se entra, se juega, se pausa y se vuelve @movil`, async ({ page }, info) => {
@@ -70,7 +70,7 @@ test('se entra a una máquina haciendo clic en la sala 3D', async ({ page }) => 
 
 test('conserva los récords y el silencio guardados', async ({ page }) => {
   await page.addInitScript(() => {
-    if (!localStorage.getItem('sala-neon')) {
+    if (!localStorage.getItem('extra-life')) {
       localStorage.setItem('sala-neon', JSON.stringify({ best: { duel: 1234, swarm: 777 }, muted: true }));
     }
   });

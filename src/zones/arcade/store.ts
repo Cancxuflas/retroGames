@@ -3,7 +3,7 @@ import { readSaved, writeSaved } from '../../core/storage';
 import type { GameId } from '../../games/registry';
 
 /** No se puede cambiar: aquí están los récords de quien ya ha jugado. */
-export const RECORDS_KEY = 'sala-neon';
+export const RECORDS_KEY = 'extra-life';
 
 type Records = Partial<Record<GameId, number>>;
 

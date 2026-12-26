@@ -16,11 +16,6 @@ beforeEach(() => {
 const state = useAchievements.getState;
 
 describe('Logros', () => {
-  it('las zonas visitadas con su nombre antiguo siguen contando', () => {
-    saved.set(ACHIEVEMENTS_KEY, JSON.stringify({ zones: ['sala-neon'] }));
-    expect(loadProgress().zones).toEqual(['extra-life']);
-  });
-
   it('no hay dos con el mismo identificador', () => {
     expect(new Set(ACHIEVEMENTS.map(({ id }) => id)).size).toBe(ACHIEVEMENTS.length);
   });

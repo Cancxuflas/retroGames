@@ -55,16 +55,6 @@ test('el mapa se maneja con el teclado y avisa de lo que aún no abre', async ({
   await expect(lobby(page)).toBeVisible();
 });
 
-test('los enlaces con el nombre antiguo de la sala siguen funcionando', async ({ page }) => {
-  await page.goto('/#/sala-neon');
-  await expect(lobby(page)).toBeVisible();
-  await expect(page).toHaveURL(/#\/extra-life$/);
-  await page.goto('/#/habitacion');
-  await page.goto('/#/sala-neon/serpent');
-  await expect(page.getByRole('heading', { name: 'Culebrón', level: 2 })).toBeVisible();
-  await expect(page).toHaveURL(/#\/extra-life\/serpent$/);
-});
-
 test('la dirección de un juego funciona al abrirla y al recargar', async ({ page }) => {
   await page.goto('/#/extra-life/serpent');
   const title = page.getByRole('heading', { name: 'Culebrón', level: 2 });

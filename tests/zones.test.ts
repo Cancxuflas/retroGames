@@ -19,10 +19,6 @@ describe('Registro de zonas', () => {
     expect(openZone(undefined)).toBeNull();
   });
 
-  it('el nombre antiguo de una zona sigue abriéndola', () => {
-    expect(openZone('sala-neon')?.id).toBe('extra-life');
-  });
-
   it('ninguna zona usa la dirección del mapa', () => {
     expect(ZONES.map(({ id }) => id)).not.toContain(MAP.id);
   });
