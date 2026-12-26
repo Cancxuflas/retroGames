@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import { currentZoneId } from './renamed';
 import type { OpenZone, Zone, ZoneModule } from './types';
 
 const arcade = {
@@ -23,9 +24,9 @@ export const MAP: ZoneModule = {
 /** Para añadir una zona: crea su carpeta y regístrala aquí. Se descarga solo al entrar. */
 export const ZONES: readonly Zone[] = [
   {
-    id: 'sala-neon',
+    id: 'extra-life',
     status: 'open',
-    title: 'Sala Neón',
+    title: 'Extra Life',
     description: 'Ocho máquinas para jugar, una con peluches de premio.',
     loading: 'Encendiendo las máquinas…',
     Scene: lazy(arcade.Scene),
@@ -97,7 +98,9 @@ export const ZONES: readonly Zone[] = [
   },
 ];
 
+/** Acepta también las direcciones antiguas de zonas que han cambiado de nombre. */
 export function openZone(id: string | undefined): OpenZone | null {
-  const zone = ZONES.find((candidate) => candidate.id === id);
+  const current = id === undefined ? id : currentZoneId(id);
+  const zone = ZONES.find((candidate) => candidate.id === current);
   return zone?.status === 'open' ? zone : null;
 }

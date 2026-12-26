@@ -41,7 +41,7 @@ export default function ArcadeBuilding({ open }: BuildingProps) {
   return (
     <>
       <Solid paint={paint} glow={glow} open={open} />
-      <Sign text="Sala Neón" font="Monoton" color="#ffe9c9" size={[5.4, 0.86]} position={[0, 3.08, 2.24]} open={open} />
+      <Sign text="Extra Life" font="Monoton" color="#ffe9c9" size={[5.4, 0.86]} position={[0, 3.08, 2.24]} open={open} />
     </>
   );
 }

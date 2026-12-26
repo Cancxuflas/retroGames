@@ -4,12 +4,12 @@ Un sitio que se explora: una **sala recreativa** con ocho juegos propios y **mi 
 
 ![Mapa del centro comercial, con sus cinco edificios](docs/mapa.jpg)
 
-**[Entrar](https://cancxuflas.github.io/retroGames/)** · [Ver mis proyectos](https://cancxuflas.github.io/retroGames/#/habitacion/ordenador/proyectos)
+**[Entrar](https://cancxuflas.github.io/SieteVidas/)** · [Ver mis proyectos](https://cancxuflas.github.io/SieteVidas/#/habitacion/ordenador/proyectos)
 
 | | |
 | --- | --- |
 | ![Sala recreativa con las máquinas encendidas](docs/sala.jpg) | ![Partida de Pinball Nova](docs/pinball.jpg) |
-| **Sala Neón.** Las pantallas no son vídeos: cada máquina juega sola con la misma lógica que la partida real. | **Pinball Nova.** Una mesa en 3D con física y reglamento propios. |
+| **Extra Life.** Las pantallas no son vídeos: cada máquina juega sola con la misma lógica que la partida real. | **Pinball Nova.** Una mesa en 3D con física y reglamento propios. |
 | ![Combate de Duelo Neón](docs/duelo.jpg) | ![Habitación de noche con Derek en la alfombra](docs/habitacion.jpg) |
 | **Duelo Neón.** Luchadores animados con un esqueleto, sin sprites. | **Mi habitación.** Luces que se encienden y un gato que decide solo qué hacer. |
 | ![La pinza de La Zarpa con un peluche cogido](docs/zarpa.jpg) | ![Programa de proyectos en el ordenador](docs/proyectos.jpg) |
@@ -83,7 +83,7 @@ src/
   plushes/  peluches: cuáles hay, física, escultura, tela y los ganados
   zones/    registro de zonas y una carpeta por zona
     map/    mapa del centro comercial, desde el que se entra a todo
-    arcade/ Sala Neón: sala 3D (room/), menú y partidas (ui/)
+    arcade/ Extra Life: sala 3D (room/), menú y partidas (ui/)
     bedroom/ mi habitación: muebles, luces y objetos interactivos
       computer/ el ordenador: escritorio, ventanas y programas
       toys/ los peluches ganados: dónde se apoyan y cómo se arrastran
@@ -102,7 +102,7 @@ Algunas decisiones:
 - **Proyectos con datos reales y sin claves a la vista.** Cada publicación, y una tarea diaria, piden a GitHub los datos públicos y los guardan en un JSON junto a la web. La clave es la temporal de GitHub Actions y no sale de ahí. Si GitHub falla se publica con los últimos datos buenos; si envejecen, la web lo dice y deja actualizarlos desde el navegador.
 - **Un gato que decide solo.** El comportamiento de Derek es una máquina de estados sin nada de 3D: recibe tiempo, caricias y luces, y se le lee el estado. Las pruebas simulan una hora de su vida y comprueban que no atraviesa ningún mueble.
 - **Esculpido por código.** El cuerpo de Derek se genera con funciones de distancia y se anima con un esqueleto. Las posturas solo dicen dónde van cadera, cabeza y patas; codos y rodillas se calculan.
-- **Direcciones con almohadilla.** `#/sala-neon/pinball` se puede compartir y recargar en GitHub Pages sin configurar nada.
+- **Direcciones con almohadilla.** `#/extra-life/pinball` se puede compartir y recargar en GitHub Pages sin configurar nada.
 - **La lógica no conoce React ni el DOM.** Cada juego cumple la interfaz `Game` (`update`, `draw`, `autopilot`), y por eso se puede probar en Node y pintar igual en la partida y en la máquina 3D.
 - **Paso fijo de 1/60 s.** El juego va a la misma velocidad en monitores de 60 y de 144 Hz.
 - **Azar inyectado.** Las pruebas usan un generador con semilla y siempre dan el mismo resultado.

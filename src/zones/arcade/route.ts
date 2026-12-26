@@ -2,7 +2,7 @@ import { useNavigation } from '../../core/useNavigation';
 import type { GameId } from '../../games/registry';
 import { useArcade } from './store';
 
-export const ARCADE_ID = 'sala-neon';
+export const ARCADE_ID = 'extra-life';
 
 /** Elegir una máquina cambia la dirección; la vista la sigue. */
 export function selectGame(id: GameId) {

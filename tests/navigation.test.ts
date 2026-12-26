@@ -31,42 +31,42 @@ describe('Direcciones', () => {
   it('lee y escribe la misma ruta', () => {
     expect(parseHash('')).toEqual([]);
     expect(parseHash('#/')).toEqual([]);
-    expect(parseHash('#/sala-neon/pinball')).toEqual(['sala-neon', 'pinball']);
+    expect(parseHash('#/extra-life/pinball')).toEqual(['extra-life', 'pinball']);
     expect(parseHash(toHash(['a b', 'ñ/x']))).toEqual(['a b', 'ñ/x']);
     expect(parseHash('#/%E0%A4%A')).toEqual(['%E0%A4%A']);
   });
 
   it('abre directamente la dirección con la que se carga la página', () => {
-    const nav = createNavigation(browser('#/sala-neon/duel').host);
-    expect(nav.getState().path).toEqual(['sala-neon', 'duel']);
+    const nav = createNavigation(browser('#/extra-life/duel').host);
+    expect(nav.getState().path).toEqual(['extra-life', 'duel']);
   });
 
   it('Atrás y Adelante recorren lo visitado', () => {
-    const web = browser('#/sala-neon');
+    const web = browser('#/extra-life');
     const nav = createNavigation(web.host);
-    nav.getState().go(['sala-neon', 'duel']);
+    nav.getState().go(['extra-life', 'duel']);
     web.back();
-    expect(nav.getState().path).toEqual(['sala-neon']);
+    expect(nav.getState().path).toEqual(['extra-life']);
     web.forward();
-    expect(nav.getState().path).toEqual(['sala-neon', 'duel']);
+    expect(nav.getState().path).toEqual(['extra-life', 'duel']);
   });
 
   it('volver a la sala no alarga el historial', () => {
-    const web = browser('#/sala-neon');
+    const web = browser('#/extra-life');
     const nav = createNavigation(web.host);
     for (let i = 0; i < 3; i++) {
-      nav.getState().go(['sala-neon', 'duel']);
+      nav.getState().go(['extra-life', 'duel']);
       nav.getState().up();
     }
-    expect(web.hash()).toBe('#/sala-neon');
+    expect(web.hash()).toBe('#/extra-life');
     expect(web.entries).toHaveLength(2);
   });
 
   it('subir desde un enlace directo no saca de la web', () => {
-    const web = browser('#/sala-neon/duel');
+    const web = browser('#/extra-life/duel');
     const nav = createNavigation(web.host);
     nav.getState().up();
-    expect(web.hash()).toBe('#/sala-neon');
+    expect(web.hash()).toBe('#/extra-life');
     expect(web.entries).toHaveLength(1);
     nav.getState().up();
     nav.getState().up();
@@ -76,8 +76,8 @@ describe('Direcciones', () => {
   it('dos pulsaciones seguidas suben un solo nivel', () => {
     const web = browser('#/');
     const nav = createNavigation(web.host);
-    nav.getState().go(['sala-neon']);
-    nav.getState().go(['sala-neon', 'duel']);
+    nav.getState().go(['extra-life']);
+    nav.getState().go(['extra-life', 'duel']);
     // El navegador tarda un instante en avisar de que ha retrocedido.
     const { back } = web.host.history;
     let pending = 0;
@@ -86,7 +86,7 @@ describe('Direcciones', () => {
     nav.getState().up();
     expect(pending).toBe(1);
     back();
-    expect(nav.getState().path).toEqual(['sala-neon']);
+    expect(nav.getState().path).toEqual(['extra-life']);
   });
 
   it('sigue navegando si el navegador bloquea el historial', () => {
@@ -95,9 +95,9 @@ describe('Direcciones', () => {
       throw new Error('SecurityError');
     };
     const nav = createNavigation(web.host);
-    nav.getState().go(['sala-neon', 'duel']);
-    expect(nav.getState().path).toEqual(['sala-neon', 'duel']);
+    nav.getState().go(['extra-life', 'duel']);
+    expect(nav.getState().path).toEqual(['extra-life', 'duel']);
     nav.getState().up();
-    expect(nav.getState().path).toEqual(['sala-neon']);
+    expect(nav.getState().path).toEqual(['extra-life']);
   });
 });

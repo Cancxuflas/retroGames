@@ -9,14 +9,14 @@ async function openWithMissingFiles(page: Page, isGone: (loads: number) => boole
   await page.route(/\/assets\/(Interface|Scene)-/, (route) =>
     isGone(loads) ? route.fulfill({ status: 404, body: '' }) : route.continue(),
   );
-  await page.evaluate(() => (location.hash = '#/sala-neon'));
+  await page.evaluate(() => (location.hash = '#/extra-life'));
   return () => loads;
 }
 
 test('si se ha publicado una versión nueva, la página se recarga sola y sigue donde iba', async ({ page }) => {
   const loads = await openWithMissingFiles(page, (count) => count < 2);
-  await expect(page.getByRole('heading', { name: 'Sala Neón' })).toBeVisible();
-  await expect(page).toHaveURL(/#\/sala-neon$/);
+  await expect(page.getByRole('heading', { name: 'Extra Life' })).toBeVisible();
+  await expect(page).toHaveURL(/#\/extra-life$/);
   expect(loads()).toBe(2);
 });
 

@@ -28,7 +28,7 @@ const glow = (ctx: CanvasRenderingContext2D, color: string, blur: number) => {
 };
 
 const NEON = ['#ff4df0', '#22e6ff', '#ffd84d'] as const;
-const ADS = ['Ruta 86', 'Neón FM', 'Sala Neón'] as const;
+const ADS = ['Ruta 86', 'Neón FM', 'Extra Life'] as const;
 
 export function propSprite(kind: PropKind, variant: number): Sprite {
   const key = `${kind}${variant}`;

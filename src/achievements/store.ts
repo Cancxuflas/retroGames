@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { readSaved, writeSaved } from '../core/storage';
+import { currentZoneId } from '../zones/renamed';
 import { ACHIEVEMENTS, type AchievementId, FAVORITE_PETS, FRIEND_PETS } from './list';
 
 export const ACHIEVEMENTS_KEY = 'centro-logros';
@@ -20,7 +21,7 @@ export function loadProgress(): Progress {
   return {
     unlocked: ACHIEVEMENTS.map(({ id }) => id).filter((id) => unlocked.includes(id)),
     pets: typeof saved.pets === 'number' && saved.pets > 0 ? Math.floor(saved.pets) : 0,
-    zones: strings(saved.zones),
+    zones: strings(saved.zones).map(currentZoneId),
     programs: strings(saved.programs),
   };
 }

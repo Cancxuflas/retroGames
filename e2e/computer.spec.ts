@@ -88,12 +88,12 @@ test('las notas se conservan al recargar', async ({ page }) => {
 test('desde los récords se entra a jugar', async ({ page }) => {
   await openComputer(page, '/records');
   await page.getByRole('button', { name: 'Jugar a Culebrón' }).click();
-  await expect(page).toHaveURL(/#\/sala-neon\/serpent$/);
+  await expect(page).toHaveURL(/#\/extra-life\/serpent$/);
   await expect(page.locator('.veil.on')).toHaveCount(0);
 });
 
 test('la dirección de un juego abre el telón', async ({ page }) => {
-  await page.goto('/#/sala-neon/serpent');
+  await page.goto('/#/extra-life/serpent');
   await expect(page.getByRole('button', { name: 'Jugar', exact: true })).toBeVisible();
   await expect(page.locator('.veil.on')).toHaveCount(0);
 });

@@ -21,10 +21,10 @@ test.beforeEach(({ page }) => {
 test.afterEach(({ page }) => expect(errors.get(page)).toEqual([]));
 
 async function openRoom(page: Page) {
-  await page.goto('/#/sala-neon');
+  await page.goto('/#/extra-life');
   await expect(page.locator('canvas').first()).toBeVisible();
   await expect(page.getByText('Encendiendo las máquinas')).toBeHidden();
-  await expect(page.getByRole('heading', { name: 'Sala Neón' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Extra Life' })).toBeVisible();
 }
 const machine = (page: Page, title: string) =>
   page.getByRole('navigation', { name: 'Juegos' }).getByRole('button', { name: title });

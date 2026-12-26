@@ -35,7 +35,7 @@ test('el logro secreto se consigue en las notas', async ({ page }) => {
 });
 
 test('terminar una partida da la primera moneda', async ({ page }) => {
-  await open(page, 'sala-neon/serpent');
+  await open(page, 'extra-life/serpent');
   await page.getByRole('button', { name: 'Jugar', exact: true }).click();
   // Sin tocar nada, la serpiente acaba contra la pared.
   await expect(news(page)).toContainText('Primera moneda', { timeout: 25_000 });

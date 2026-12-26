@@ -19,7 +19,7 @@ export function Lobby({ sceneFailed }: { sceneFailed: boolean }) {
   return (
     <div className="lobby">
       <header>
-        <h1>Sala Neón</h1>
+        <h1>Extra Life</h1>
         <div className="tools">
           <button type="button" className="ghost" onClick={exitZone}>
             Volver al mapa
