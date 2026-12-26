@@ -27,6 +27,21 @@ const transform = (at: Vec3, turn: Vec3) =>
   );
 
 /**
+ * Quita los triángulos sin superficie que a veces deja la extrusión. No tienen orientación, así que
+ * su color sale inválido y el resplandor lo extiende: la pantalla entera parpadea en negro.
+ */
+function withoutSlivers(geometry: BufferGeometry): BufferGeometry {
+  const normal = geometry.getAttribute('normal');
+  const kept: number[] = [];
+  for (let i = 0; i < normal.count; i += 3) {
+    const flat = [i, i + 1, i + 2].some((v) => Math.hypot(normal.getX(v), normal.getY(v), normal.getZ(v)) < 0.5);
+    if (!flat) kept.push(i, i + 1, i + 2);
+  }
+  if (kept.length < normal.count) geometry.setIndex(kept);
+  return geometry;
+}
+
+/**
  * Junta muchas piezas sencillas en una sola geometría con el color en los vértices:
  * un edificio entero se dibuja de una vez. En todas, `at` es el centro de la base.
  */
@@ -79,7 +94,7 @@ export class Model {
     // Paredes curvas lisas, sin perder las aristas de verdad.
     const smooth = toCreasedNormals(extruded, 0.7);
     if (smooth !== extruded) extruded.dispose();
-    return this.add(smooth, color, at, turn);
+    return this.add(withoutSlivers(smooth), color, at, turn);
   }
 
   /** Aquí `at` es el centro de la esfera. */
