@@ -20,7 +20,7 @@ export default function MapInterface() {
   useEffect(() => () => useMap.setState({ highlighted: null, target: null, notice: null }), []);
 
   return (
-    <main className={target ? 'hud leaving' : 'hud'}>
+    <main className={['hud', !failed && 'day', target && 'leaving'].filter(Boolean).join(' ')}>
       <header>
         <div>
           <h1>{SITE.name}</h1>

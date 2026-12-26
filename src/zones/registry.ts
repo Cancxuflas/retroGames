@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import { TERRACE_HEIGHT } from './map/layout';
 import type { OpenZone, Zone, ZoneModule } from './types';
 
 const arcade = {
@@ -32,9 +33,10 @@ export const ZONES: readonly Zone[] = [
     Interface: lazy(arcade.Interface),
     preload: () => Promise.all([arcade.Scene(), arcade.Interface()]),
     place: {
-      at: [3.9, -5.9],
-      facing: 0,
-      size: [8.4, 4.2, 5],
+      at: [1.9, -2],
+      level: 0,
+      facing: -0.17,
+      size: [8.5, 4.4, 4.9],
       color: '#ff4fb0',
       Building: lazy(() => import('./arcade/Building')),
     },
@@ -49,9 +51,10 @@ export const ZONES: readonly Zone[] = [
     Interface: lazy(bedroom.Interface),
     preload: () => Promise.all([bedroom.Scene(), bedroom.Interface()]),
     place: {
-      at: [-7.8, 0.4],
-      facing: Math.PI / 2,
-      size: [5, 4.4, 4.6],
+      at: [-11.1, 4.9],
+      level: 0,
+      facing: 0.55,
+      size: [6.2, 4.4, 4.6],
       color: '#ffb35c',
       Building: lazy(() => import('./bedroom/Building')),
     },
@@ -62,9 +65,10 @@ export const ZONES: readonly Zone[] = [
     title: 'Cine',
     description: 'Una sala de proyecciones.',
     place: {
-      at: [-6, -5.9],
-      facing: 0,
-      size: [7, 4.2, 5],
+      at: [10.5, -6.7],
+      level: TERRACE_HEIGHT,
+      facing: -0.34,
+      size: [6.6, 4.6, 5],
       color: '#ff6b5e',
       Building: lazy(() => import('./upcoming/Cinema')),
     },
@@ -75,9 +79,10 @@ export const ZONES: readonly Zone[] = [
     title: 'Biblioteca',
     description: 'Un rincón tranquilo para leer.',
     place: {
-      at: [-7.8, 6],
-      facing: Math.PI / 2,
-      size: [4.6, 3.4, 4.6],
+      at: [-8.3, -6.6],
+      level: TERRACE_HEIGHT,
+      facing: 0.36,
+      size: [6, 3.4, 4.4],
       color: '#6fd3a8',
       Building: lazy(() => import('./upcoming/Library')),
     },
@@ -88,8 +93,9 @@ export const ZONES: readonly Zone[] = [
     title: 'Cafetería',
     description: 'El sitio donde hacer una pausa.',
     place: {
-      at: [7, 4.6],
-      facing: 0,
+      at: [9.6, 3.2],
+      level: 0,
+      facing: -0.5,
       size: [4.2, 3.2, 4.2],
       color: '#7cc7ff',
       Building: lazy(() => import('./upcoming/Cafe')),

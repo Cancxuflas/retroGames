@@ -9,18 +9,18 @@ import { useLens } from '../../core/useLens';
 import { useSway } from '../../core/useSway';
 import { ZONES } from '../registry';
 import type { Zone } from '../types';
-import { FLOOR, WALL_HEIGHT } from './layout';
+import { BASE } from './layout';
 import { useMap } from './store';
 
-/** Vista casi isométrica: un teleobjetivo lejano apenas deforma. */
-const VIEW = { pitch: 0.6, yaw: 0.7, fov: 22 };
+/** Vista de maqueta: un teleobjetivo lejano apenas deforma. */
+const VIEW = { pitch: 0.68, yaw: 0.16, fov: 22 };
 /** En vertical sobra alto: se mira más desde arriba y el mapa llena mejor la pantalla. */
-const PORTRAIT_PITCH = 0.85;
+const PORTRAIT_PITCH = 0.95;
 const SECONDS = 1.5;
 
 /** Delante de la puerta de una zona, mirando hacia dentro. */
 const doorShot = ({ place }: Zone): Shot => ({
-  look: new Vector3(place.at[0], 1.7, place.at[1]),
+  look: new Vector3(place.at[0], place.level + 1.7, place.at[1]),
   yaw: place.facing,
   pitch: 0.06,
   distance: place.size[2] / 2 + 3.2,
@@ -29,15 +29,14 @@ const doorShot = ({ place }: Zone): Shot => ({
 
 /** Todo el centro comercial dentro de la parte libre de la ventana. */
 function overviewShot(size: { width: number; height: number }, bottom: number): Shot {
-  const x = FLOOR.width / 2;
-  const z = FLOOR.depth / 2;
-  const points = [
-    [-x, 0, z], [x, 0, -z], [-x, WALL_HEIGHT, -z], [-x, WALL_HEIGHT, z], [x, WALL_HEIGHT, -z],
-    // La esquina más cercana está vacía: puede quedar tras la lista de zonas.
-    [x * 0.86, 0, z * 0.86],
-  ].map(([a, b, c]) => new Vector3(a, b, c));
-  const view = size.width < size.height ? { ...VIEW, pitch: PORTRAIT_PITCH } : VIEW;
-  return frameShot(points, view, size, { top: Math.min(40, size.height * 0.06), bottom, left: 8, right: 8 });
+  const portrait = size.width < size.height;
+  // En vertical importa que los edificios se vean grandes: el borde del agua puede salirse.
+  const edge = portrait ? BASE.map(([x, z]) => [x * 0.87, z * 0.87] as const) : BASE;
+  const points = edge.map(([x, z]) => new Vector3(x, z > 0 ? -1.2 : 0, z));
+  // Lo más alto del fondo: los tejados de la biblioteca y del cine.
+  for (const { place } of ZONES) points.push(new Vector3(place.at[0], place.level + place.size[1] + 2.4, place.at[1]));
+  const view = portrait ? { ...VIEW, pitch: PORTRAIT_PITCH } : VIEW;
+  return frameShot(points, view, size, { top: Math.min(66, size.height * 0.14), bottom, left: 8, right: 8 });
 }
 
 export function MapCamera() {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FLOOR } from '../src/zones/map/layout';
+import { contains, grow, type Point, ribbon, roundCorners } from '../src/core/outline';
+import { BRIDGE, footprint, GARDENS, ISLE, LAND, TERRACE, TERRACE_HEIGHT, WALKS } from '../src/zones/map/layout';
 import { MAP, openZone, ZONES } from '../src/zones/registry';
 
 describe('Registro de zonas', () => {
@@ -23,30 +24,66 @@ describe('Registro de zonas', () => {
     expect(ZONES.map(({ id }) => id)).not.toContain(MAP.id);
   });
 
-  /** Rectángulo que ocupa cada edificio en el suelo. */
-  const lots = ZONES.map(({ id, place: { at, facing, size } }) => {
-    const [width, , depth] = size;
-    const turned = Math.abs(Math.sin(facing)) > 0.5;
-    const x = (turned ? depth : width) / 2;
-    const z = (turned ? width : depth) / 2;
-    return { id, left: at[0] - x, right: at[0] + x, back: at[1] - z, front: at[1] + z };
-  });
+  /** Lo que ocupa cada edificio en el suelo, ya girado. */
+  const lots = ZONES.map(({ id, place: { at, level, facing, size } }) => ({
+    id,
+    level,
+    outline: footprint(size[0], size[2]).map(
+      ([x, z]): Point => [
+        at[0] + x * Math.cos(facing) + z * Math.sin(facing),
+        at[1] - x * Math.sin(facing) + z * Math.cos(facing),
+      ],
+    ),
+  }));
+  const overlap = (a: readonly Point[], b: readonly Point[]) =>
+    a.some((point) => contains(b, point)) || b.some((point) => contains(a, point));
 
-  it('los edificios caben en el centro comercial', () => {
-    for (const lot of lots) {
-      expect(lot.left, lot.id).toBeGreaterThanOrEqual(-FLOOR.width / 2);
-      expect(lot.right, lot.id).toBeLessThanOrEqual(FLOOR.width / 2);
-      expect(lot.back, lot.id).toBeGreaterThanOrEqual(-FLOOR.depth / 2);
-      expect(lot.front, lot.id).toBeLessThanOrEqual(FLOOR.depth / 2);
+  it('cada edificio cabe entero en su suelo: el muelle, la terraza o el islote', () => {
+    for (const { id, level, outline } of lots) {
+      const ground = level === TERRACE_HEIGHT ? TERRACE : id === 'habitacion' ? ISLE : LAND;
+      expect(outline.every((point) => contains(ground, point)), id).toBe(true);
+      if (level === 0) expect(overlap(outline, TERRACE), id).toBe(false);
     }
   });
 
-  it('los edificios no se pisan entre sí', () => {
+  it('los edificios no se pisan entre sí ni pisan los jardines', () => {
     lots.forEach((a, i) => {
-      for (const b of lots.slice(i + 1)) {
-        const apart = a.right <= b.left || b.right <= a.left || a.front <= b.back || b.front <= a.back;
-        expect(apart, `${a.id} y ${b.id}`).toBe(true);
-      }
+      for (const b of lots.slice(i + 1)) expect(overlap(a.outline, b.outline), `${a.id} y ${b.id}`).toBe(false);
+      for (const { y, outline } of GARDENS) if (y === a.level) expect(overlap(a.outline, outline), a.id).toBe(false);
     });
+  });
+
+  it('el paseo no se sale del suelo y el puente une el islote con el muelle', () => {
+    for (const walk of WALKS) {
+      for (const [x, y, z] of walk) {
+        const grounds = y === TERRACE_HEIGHT ? [grow(TERRACE, 0.15)] : [LAND, ISLE];
+        expect(grounds.some((ground) => contains(ground, [x, z])), `${x}, ${z}`).toBe(true);
+      }
+    }
+    expect(contains(ISLE, BRIDGE.from)).toBe(true);
+    expect(contains(LAND, BRIDGE.to)).toBe(true);
+  });
+});
+
+describe('Contornos', () => {
+  const square = roundCorners([[-2, -2], [2, -2], [2, 2], [-2, 2]], 1);
+
+  it('redondea las esquinas sin salirse del polígono', () => {
+    for (const [x, z] of square) expect(Math.max(Math.abs(x), Math.abs(z))).toBeLessThanOrEqual(2);
+    expect(contains(square, [0, 0])).toBe(true);
+    expect(contains(square, [1.95, 1.95])).toBe(false);
+  });
+
+  it('agranda y encoge igual sea cual sea el sentido del trazo', () => {
+    for (const outline of [square, square.toReversed()]) {
+      expect(contains(grow(outline, 0.5), [2.3, 0])).toBe(true);
+      expect(contains(grow(outline, -0.5), [1.8, 0])).toBe(false);
+    }
+  });
+
+  it('una franja mide lo que se le pide de ancho', () => {
+    const strip = ribbon([[0, 0], [4, 0]], 1);
+    expect(contains(strip, [2, 0.45])).toBe(true);
+    expect(contains(strip, [2, 0.55])).toBe(false);
   });
 });

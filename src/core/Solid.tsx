@@ -15,7 +15,7 @@ interface Props {
 }
 
 const LIT = { body: '#ffffff', glow: 1.35 };
-const DIM = { body: '#c6c8dc', glow: 0.55 };
+const DIM = { body: '#e2dcdc', glow: 0.7 };
 
 /** Modelo estático en uno o dos dibujos, con todos sus colores en los vértices. */
 export function Solid({ paint, glow, open = true, shadow = true }: Props) {

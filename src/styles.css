@@ -720,6 +720,31 @@ canvas:focus {
 .hud.leaving {
   opacity: 0;
 }
+/* Sobre el mapa, que es de día */
+.hud.day {
+  color: #26305a;
+}
+.hud.day .ghost,
+.hud.day .place {
+  color: #26305a;
+  background: rgb(255 251 245 / 0.92);
+  border-color: rgb(38 48 90 / 0.2);
+}
+.hud.day .ghost:hover:enabled {
+  border-color: #26305a;
+}
+.hud.day .place {
+  border-top-color: var(--color);
+}
+.hud.day .place.on {
+  background: color-mix(in srgb, var(--color) 28%, #fffbf5);
+}
+.hud.day .place[aria-disabled='true'] {
+  color: #565d7d;
+}
+.hud.day .place em {
+  color: #a0431f;
+}
 .hud nav.objects {
   display: flex;
   gap: 10px;

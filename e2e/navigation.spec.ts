@@ -38,7 +38,7 @@ for (const motion of ['no-preference', 'reduce'] as const) {
 test('se entra a la sala haciendo clic en su edificio', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.veil.on')).toHaveCount(0);
-  await page.locator('canvas').first().click({ position: { x: 800, y: 260 } });
+  await page.locator('canvas').first().click({ position: { x: 715, y: 260 } });
   await expect(lobby(page)).toBeVisible();
 });
 

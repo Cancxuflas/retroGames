@@ -21,6 +21,8 @@ export interface BuildingProps {
 /** Parcela del mapa. En metros, con el centro de la plaza en el origen. */
 export interface Place {
   at: readonly [x: number, z: number];
+  /** Altura del suelo sobre el que está. */
+  level: number;
   /** Giro de la fachada; 0 mira hacia +z. */
   facing: number;
   /** Ancho de la fachada, alto y fondo. */

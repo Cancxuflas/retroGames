@@ -5,13 +5,17 @@ import {
   ConeGeometry,
   CylinderGeometry,
   Euler,
+  ExtrudeGeometry,
   Matrix4,
   Quaternion,
+  Shape,
   SphereGeometry,
+  Vector2,
   Vector3,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { Point } from './outline';
 
 export type Vec3 = readonly [number, number, number];
 
@@ -57,6 +61,25 @@ export class Model {
 
   cone(radius: number, height: number, at: Vec3, color: string, sides = 24, turn?: Vec3): this {
     return this.add(new ConeGeometry(radius, height, sides).translate(0, height / 2, 0), color, at, turn);
+  }
+
+  /** Losa con el contorno que se le dé, visto desde arriba, y los cantos matados. */
+  slab(outline: readonly Point[], height: number, at: Vec3, color: string, turn?: Vec3, round = 0.05): this {
+    const bevel = Math.min(round, height / 2.01);
+    const shape = new Shape(outline.map(([x, z]) => new Vector2(x, -z)));
+    const extruded = new ExtrudeGeometry(shape, {
+      depth: height - bevel * 2,
+      bevelEnabled: bevel > 0,
+      bevelThickness: bevel,
+      bevelSize: bevel,
+      bevelOffset: -bevel,
+      bevelSegments: 2,
+    });
+    extruded.translate(0, 0, bevel).rotateX(-Math.PI / 2);
+    // Paredes curvas lisas, sin perder las aristas de verdad.
+    const smooth = toCreasedNormals(extruded, 0.7);
+    if (smooth !== extruded) extruded.dispose();
+    return this.add(smooth, color, at, turn);
   }
 
   /** Aquí `at` es el centro de la esfera. */

@@ -2,7 +2,7 @@
 
 Un sitio que se explora: una **sala recreativa** con ocho juegos propios y **mi habitación**, con un ordenador que funciona, mis proyectos y mi gato Derek.
 
-![Mapa del centro comercial, con sus cinco edificios](docs/mapa.jpg)
+![Mapa del centro comercial junto al agua, con mi casa en un islote unida por un puente](docs/mapa.jpg)
 
 **[Entrar](https://cancxuflas.github.io/SieteVidas/)** · [Ver mis proyectos](https://cancxuflas.github.io/SieteVidas/#/habitacion/ordenador/proyectos)
 
@@ -96,7 +96,7 @@ e2e/        pruebas en un navegador real
 Algunas decisiones:
 
 - **Zonas independientes.** Cada zona se descarga al entrar y libera su memoria gráfica al salir. Solo hay un Canvas 3D.
-- **Un edificio, un dibujo.** Cada edificio del mapa une sus piezas en una sola geometría con el color en los vértices. El mapa entero son unas 40 llamadas de dibujo.
+- **Un edificio, un dibujo.** Cada edificio del mapa une sus piezas en una sola geometría con el color en los vértices. El mapa entero, con el agua, los barcos y la gente, son unas 46 llamadas de dibujo.
 - **Luces que no se desmontan.** Al apagar una lámpara solo baja su intensidad: quitarla obligaría a recompilar los materiales y daría un tirón.
 - **Un ordenador de HTML.** El escritorio no es una textura: es React colocado justo sobre el cristal del monitor 3D, así que se usa con teclado y lector de pantalla, y funciona aunque falle el 3D. Mover, estirar o apilar ventanas son funciones puras sobre un estado, probadas en Node.
 - **Proyectos con datos reales y sin claves a la vista.** Cada publicación, y una tarea diaria, piden a GitHub los datos públicos y los guardan en un JSON junto a la web. La clave es la temporal de GitHub Actions y no sale de ahí. Si GitHub falla se publica con los últimos datos buenos; si envejecen, la web lo dice y deja actualizarlos desde el navegador.
@@ -153,7 +153,7 @@ La Zarpa llegó después: con ella son unas 207 llamadas y entre 69 y 76 fotogra
 ### Añadir una zona
 
 1. Crea su carpeta en `src/zones/` con tres componentes: `Scene` (3D), `Interface` (HTML) y `Building`, su edificio en el mapa.
-2. Regístrala en `src/zones/registry.ts` con su parcela. El mapa, la lista y la dirección salen de ahí.
+2. Regístrala en `src/zones/registry.ts` con su parcela: sitio, giro y altura del suelo. El mapa, la lista y la dirección salen de ahí.
 
 Con `status: 'soon'` basta el edificio: aparece como «Próximamente». Las pruebas avisan si dos edificios se pisan.
 
